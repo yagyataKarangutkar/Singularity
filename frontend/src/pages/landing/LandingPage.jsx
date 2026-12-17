@@ -15,6 +15,7 @@ import {
 import simulationData from '../../data/simulation.json';
 import scenariosData from '../../data/scenarios.json';
 import { useStore } from '../../store/index.js';
+import { buildCustomEmergency } from '../../utils/emergencyBuilder.js';
 
 const FAQS = [
   {
@@ -38,6 +39,7 @@ export default function LandingPage() {
   const [condition, setCondition] = useState('STEMI');
   const [location, setLocation] = useState('Kurla (W)');
   const [timeOfDay, setTimeOfDay] = useState('19:00');
+  const [formError, setFormError] = useState(null);
   const [activeScenarioIdx, setActiveScenarioIdx] = useState(0);
 
   const scenarios = scenariosData.scenarios || [];
@@ -45,7 +47,19 @@ export default function LandingPage() {
 
   const handleHeroSubmit = (e) => {
     e.preventDefault();
-    setEmergency('kurla_stemi');
+    const result = buildCustomEmergency({
+      conditionCode: condition,
+      locationLabel: location,
+      hour: timeOfDay,
+      monsoon: true,
+      unstable: false,
+    });
+    if (result.error) {
+      setFormError(result.error);
+      return;
+    }
+    setFormError(null);
+    setEmergency(result.scenario);
     navigate('/crew/recommendations');
   };
 
@@ -99,6 +113,11 @@ export default function LandingPage() {
                 <ArrowRight className="h-4 w-4" />
               </button>
             </form>
+            {formError && (
+              <p role="alert" className="text-xs font-medium text-alert">
+                {formError}
+              </p>
+            )}
           </div>
 
           {/* Preview card */}

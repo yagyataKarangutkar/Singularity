@@ -1,16 +1,23 @@
-import incidentsData from '../data/incidents.json';
+import incidentsData from '../data/incidents.json' with { type: 'json' };
+import { cancelSilenceTimer } from './alertTimer.js';
 
 export const createHospitalSlice = (set, get) => ({
   role: null,
   incidents: incidentsData?.incidents || [],
+  dispatcherTakeover: null,
+  incidentEvents: [],
 
   setRole: (role) => {
     set({ role });
   },
 
   hospitalRespond: (status, reason = null) => {
-    const { alert } = get();
+    const { alert, incidentEvents = [] } = get();
     if (!alert) return;
+
+    if (alert.hospitalId && alert.sentAt) {
+      cancelSilenceTimer(`${alert.hospitalId}:${alert.sentAt}`);
+    }
 
     const mappedStatus =
       status === 'ready'
@@ -27,6 +34,15 @@ export const createHospitalSlice = (set, get) => ({
         status: mappedStatus,
         reason: status === 'ready' ? null : reason || alert.reason,
       },
+      incidentEvents: [
+        ...incidentEvents,
+        {
+          type: `hospital_${mappedStatus}`,
+          hospitalId: alert.hospitalId,
+          reason: status === 'ready' ? null : reason || alert.reason,
+          at: Date.now(),
+        },
+      ],
     });
   },
 
@@ -72,6 +88,35 @@ export const createHospitalSlice = (set, get) => ({
     if (emergency && typeof runRanking === 'function') {
       runRanking();
     }
+  },
+
+  takeoverDispatch: (by = null) => {
+    const { dispatcherTakeover, role, planAId, refusalCount, incidentEvents = [] } = get();
+    if (dispatcherTakeover?.active) return dispatcherTakeover;
+
+    const takeover = {
+      active: true,
+      by: by || role || 'dispatch',
+      hospitalId: planAId,
+      refusalCount,
+      at: Date.now(),
+    };
+
+    set({
+      dispatcherTakeover: takeover,
+      incidentEvents: [
+        ...incidentEvents,
+        {
+          type: 'dispatcher_takeover',
+          by: takeover.by,
+          hospitalId: planAId,
+          refusalCount,
+          at: takeover.at,
+        },
+      ],
+    });
+
+    return takeover;
   },
 
   seedIncidents: () => {

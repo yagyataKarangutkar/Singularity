@@ -50,6 +50,7 @@ export default function HospitalDashboard() {
   const emergency = useStore((s) => s.emergency);
   const ranking = useStore((s) => s.ranking);
   const alert = useStore((s) => s.alert);
+  const dispatcherTakeover = useStore((s) => s.dispatcherTakeover);
   const setToggle = useStore((s) => s.setToggle);
   const renewBeacon = useStore((s) => s.renewBeacon);
   const hospitalRespond = useStore((s) => s.hospitalRespond);
@@ -65,15 +66,6 @@ export default function HospitalDashboard() {
     }, 1000);
     return () => clearInterval(timer);
   }, []);
-
-  // 90-second silence timer when an alert is sent to this hospital
-  useEffect(() => {
-    if (alert.status !== 'sent' || alert.hospitalId !== selectedId) return undefined;
-    const timeout = setTimeout(() => {
-      hospitalRespond('silent', 'no_reply_90s');
-    }, 90000);
-    return () => clearTimeout(timeout);
-  }, [alert.status, alert.hospitalId, alert.sentAt, selectedId, hospitalRespond]);
 
   const selectedHospital = hospitals.find((h) => h.id === selectedId) || hospitals[0];
   const rec = readiness[selectedId];
@@ -225,7 +217,14 @@ export default function HospitalDashboard() {
       {isAlertForThisHospital && alert.status === 'silent' && (
         <div className="flex items-center gap-2.5 rounded-xl2 border border-brand/30 bg-brand/10 p-4 text-sm font-medium text-navy">
           <PhoneCall className="h-5 w-5 text-brand" />
-          No reply: IVR call triggered. The ambulance keeps moving.
+          No reply: simulated IVR call triggered. The ambulance keeps moving.
+        </div>
+      )}
+
+      {dispatcherTakeover?.active && (
+        <div className="flex items-center gap-2.5 rounded-xl2 border border-brand/30 bg-soft p-4 text-sm font-medium text-navy">
+          <CheckCircle2 className="h-5 w-5 text-brand" />
+          Dispatcher takeover active ({dispatcherTakeover.by}) for this incident.
         </div>
       )}
 

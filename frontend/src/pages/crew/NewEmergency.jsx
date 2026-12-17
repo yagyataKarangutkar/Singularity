@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { Activity, CloudRain, MapPin, Clock, AlertTriangle } from 'lucide-react';
 import scenariosData from '../../data/scenarios.json';
 import { useStore } from '../../store/index.js';
+import { SUPPORTED_LOCATIONS, buildCustomEmergency } from '../../utils/emergencyBuilder.js';
 
 const CONDITIONS = [
   { code: 'STEMI', label: 'Suspected STEMI', detail: 'Requires 24×7 cath lab' },
@@ -20,36 +21,31 @@ export default function NewEmergency() {
   const [hour, setHour] = useState(19);
   const [monsoon, setMonsoon] = useState(true);
   const [unstable, setUnstable] = useState(false);
+  const [formError, setFormError] = useState(null);
 
   const handleQuickStart = (scenarioId) => {
+    setFormError(null);
     setEmergency(scenarioId);
     navigate('/crew/recommendations');
   };
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    const baseScenario =
-      scenarios.find(
-        (s) =>
-          s.conditionCode === conditionCode &&
-          s.location?.label?.toLowerCase() === locationLabel.trim().toLowerCase()
-      ) || scenarios[0];
-
-    const customScenario = {
-      ...baseScenario,
-      id: `custom_${conditionCode.toLowerCase()}`,
-      title: `${CONDITIONS.find((c) => c.code === conditionCode)?.label || conditionCode}, ${locationLabel}, ${hour}:00${monsoon ? ', monsoon' : ''}`,
+    const result = buildCustomEmergency({
       conditionCode,
-      unstable,
+      locationLabel,
       hour: Number(hour),
       monsoon,
-      location: {
-        ...baseScenario.location,
-        label: locationLabel.trim() || baseScenario.location.label,
-      },
-    };
+      unstable,
+    });
 
-    setEmergency(customScenario);
+    if (result.error) {
+      setFormError(result.error);
+      return;
+    }
+
+    setFormError(null);
+    setEmergency(result.scenario);
     navigate('/crew/recommendations');
   };
 
@@ -162,6 +158,9 @@ export default function NewEmergency() {
               className="mt-1.5 w-full rounded-xl border border-navy/15 bg-soft/60 px-3.5 py-2.5 text-sm text-navy focus:border-brand focus:bg-white focus:outline-none"
               placeholder="e.g. Kurla (W)"
             />
+            <p className="mt-1 text-[11px] text-navy/55">
+              Supported zones: {SUPPORTED_LOCATIONS.join(', ')}
+            </p>
           </div>
 
           <div>
@@ -207,6 +206,15 @@ export default function NewEmergency() {
             Patient unstable (route to nearest stabilise-capable hospital)
           </label>
         </div>
+
+        {formError && (
+          <div
+            role="alert"
+            className="rounded-xl border border-alert/40 bg-alert/10 px-4 py-3 text-xs font-medium text-alert"
+          >
+            {formError}
+          </div>
+        )}
 
         <div className="pt-2">
           <button

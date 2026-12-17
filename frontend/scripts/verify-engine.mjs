@@ -5,6 +5,8 @@ import scenariosData from '../src/data/scenarios.json' with { type: 'json' };
 import floodsData from '../src/data/floods.json' with { type: 'json' };
 import { rankHospitals, pickPlanB } from '../src/engine/ranking.js';
 import { createCrewSlice } from '../src/store/crewSlice.js';
+import { useStore } from '../src/store/index.js';
+import { buildCustomEmergency } from '../src/utils/emergencyBuilder.js';
 
 const hospitals = hospitalsData.hospitals;
 const readiness = readinessData.readiness;
@@ -123,3 +125,90 @@ storeState.setEmergency({ ...kurlaStemi, id: 'kurla_unstable', unstable: true })
 assert.equal(storeState.rankMode, 'stabilise-nearest', 'Expected store rankMode to be stabilise-nearest');
 assert.equal(storeState.planAId, 'h_kurla_a', `Expected nearest stabilise hospital h_kurla_a, got ${storeState.planAId}`);
 console.log('Unstable patient store flow passed! (rankMode=stabilise-nearest, planAId=h_kurla_a)\n');
+
+// === Extended MVP Scenario Suite (Scenarios A-I) ===
+
+// Scenario A & F: Successful emergency -> pre-alert -> accept -> handover updates readiness prior (and prevents duplicate)
+useStore.getState().resetDemo();
+useStore.getState().setEmergency('kurla_stemi');
+let st = useStore.getState();
+const initialPrior = st.readiness['h_kurla_b'].prior.STEMI;
+st.confirmPlanA();
+st.sendPreAlert(1);
+st.hospitalRespond('ready');
+assert.equal(useStore.getState().alert.status, 'accepted', 'Scenario A: hospital acceptance must set alert.status=accepted');
+const handoverRes = useStore.getState().logHandover('accepted');
+assert(handoverRes, 'Scenario F: handover must return entry');
+assert(
+  useStore.getState().readiness['h_kurla_b'].prior.STEMI > initialPrior,
+  'Scenario F: accepted handover must increase readiness prior'
+);
+assert.equal(useStore.getState().logHandover('accepted'), null, 'Scenario F: duplicate handover must be prevented');
+
+// Scenario B & C: 1st & 2nd refusal — refused hospitals never recommended again, 2nd refusal escalates
+useStore.getState().resetDemo();
+useStore.getState().setEmergency('kurla_stemi');
+const firstPlanA = useStore.getState().planAId;
+const firstPlanB = useStore.getState().planBId;
+useStore.getState().markRefused('no_bed');
+st = useStore.getState();
+assert.equal(st.planAId, firstPlanB, 'Scenario B: Plan B becomes Plan A');
+assert(!st.ranking.some((h) => h.hospitalId === firstPlanA), 'Scenario B: 1st refused hospital excluded');
+assert.notEqual(st.planBId, firstPlanA, 'Scenario B: Plan B cannot be 1st refused hospital');
+
+useStore.getState().markRefused('no_specialist');
+st = useStore.getState();
+assert.equal(st.refusalCount, 2, 'Scenario C: refusalCount must be 2');
+assert(st.refusedHospitalIds.includes(firstPlanA) && st.refusedHospitalIds.includes(firstPlanB), 'Scenario C: both refused IDs tracked');
+assert(st.planAId !== firstPlanA && st.planAId !== firstPlanB, 'Scenario C: new Plan A must not be either refused hospital');
+assert(st.planBId !== firstPlanA && st.planBId !== firstPlanB, 'Scenario C: new Plan B must not loop back to either refused hospital');
+assert(!st.ranking.some((h) => st.refusedHospitalIds.includes(h.hospitalId)), 'Scenario C: ranking excludes all refused hospitals');
+
+// Scenario I: Dispatcher takeover in shared store (and duplicate prevention)
+const tk1 = useStore.getState().takeoverDispatch('Dispatch Lead');
+assert(tk1?.active, 'Scenario I: takeover must activate');
+assert.equal(useStore.getState().dispatcherTakeover.by, 'Dispatch Lead');
+assert(useStore.getState().incidentEvents.some((e) => e.type === 'dispatcher_takeover'), 'Scenario I: takeover logged in incidentEvents');
+
+// Scenario D & E: Custom emergency & Landing form (non-Kurla location retains its coords/ETAs, unsupported rejected)
+const dadarStroke = buildCustomEmergency({
+  conditionCode: 'STROKE',
+  locationLabel: 'Dadar',
+  hour: '14:00',
+  monsoon: false,
+  unstable: false,
+});
+assert(dadarStroke.scenario, 'Scenario D/E: Dadar STROKE should build valid scenario');
+assert.equal(dadarStroke.scenario.location.label, 'Dadar');
+assert.notDeepEqual(dadarStroke.scenario.etaBaseP80, kurlaStemi.etaBaseP80, 'Scenario D: must NOT reuse Kurla ETAs');
+
+const invalidLoc = buildCustomEmergency({
+  conditionCode: 'STEMI',
+  locationLabel: 'Pune',
+  hour: 19,
+});
+assert(invalidLoc.error, 'Scenario D: unsupported location must return validation error');
+
+// Scenario G: Road blockage adds hazard, updates ETAs, and re-ranks
+useStore.getState().resetDemo();
+useStore.getState().setEmergency('kurla_stemi');
+const preBlockPlanA = useStore.getState().planAId;
+const blockRes = useStore.getState().reportRoadBlockage({
+  affectsHospitalId: preBlockPlanA,
+  label: 'Simulated blockage on Chembur corridor',
+  delayMin: 12,
+});
+st = useStore.getState();
+assert.equal(st.roadHazards.length, 1, 'Scenario G: hazard must be recorded in state');
+assert(blockRes.destinationChanged, 'Scenario G: +12 min delay on Plan A must trigger reroute');
+assert.notEqual(st.planAId, preBlockPlanA, 'Scenario G: Plan A must update when delayed');
+
+// Scenario H: App-level 90s silence timer (controllable timeout test, independent of mounted UI)
+useStore.getState().resetDemo();
+useStore.getState().setEmergency('kurla_stemi');
+useStore.getState().sendPreAlert(1, { timeoutMs: 25 });
+await new Promise((resolve) => setTimeout(resolve, 60));
+assert.equal(useStore.getState().alert.status, 'silent', 'Scenario H: alert must transition to silent after timeout');
+assert.equal(useStore.getState().alert.reason, 'no_reply_90s', 'Scenario H: silent reason recorded');
+
+console.log('All extended Scenarios A-I passed!');

@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { CheckCircle2, Clock, RotateCcw, ShieldAlert } from 'lucide-react';
 import { useStore } from '../../store/index.js';
@@ -14,10 +13,9 @@ export default function Handover() {
   const refusalCount = useStore((s) => s.refusalCount);
   const overrideLog = useStore((s) => s.overrideLog);
   const outcomeLog = useStore((s) => s.outcomeLog);
+  const handoverSubmitted = useStore((s) => s.handoverSubmitted);
   const logHandover = useStore((s) => s.logHandover);
   const resetDemo = useStore((s) => s.resetDemo);
-
-  const [loggedOutcome, setLoggedOutcome] = useState(null);
 
   if (!emergency) {
     return (
@@ -39,20 +37,17 @@ export default function Handover() {
   const finalHosp = ranking.find((h) => h.hospitalId === planAId) || ranking[0];
   const backupHosp = ranking.find((h) => h.hospitalId === planBId) || null;
   const conditionCode = emergency.conditionCode || 'STEMI';
-  const beforeRec = readiness[finalHosp?.hospitalId];
-  const beforeP = beforeRec
-    ? readinessP(beforeRec, conditionCode).p
+  const currentRec = readiness[finalHosp?.hospitalId];
+  const currentP = currentRec
+    ? readinessP(currentRec, conditionCode).p
     : finalHosp?.p ?? 0.5;
 
-  const computeAfterP = (outcome) => {
-    if (outcome === 'accepted') return Math.min(0.95, beforeP + 0.04);
-    if (outcome === 'late') return Math.max(0.05, beforeP - 0.08);
-    return Math.max(0.05, beforeP - 0.25);
-  };
+  const latestHandoverEntry = [...outcomeLog]
+    .reverse()
+    .find((entry) => entry.hospitalId === finalHosp?.hospitalId && entry.simulatedLearning);
 
   const handleLog = (outcome) => {
     logHandover(outcome);
-    setLoggedOutcome(outcome);
   };
 
   const handleReset = () => {
@@ -129,8 +124,9 @@ export default function Handover() {
         <div className="grid gap-3 sm:grid-cols-3">
           <button
             type="button"
+            disabled={handoverSubmitted}
             onClick={() => handleLog('accepted')}
-            className="inline-flex items-center justify-center gap-2 rounded-xl bg-teal px-4 py-3 text-sm font-semibold text-navy shadow-sm transition hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal"
+            className="inline-flex items-center justify-center gap-2 rounded-xl bg-teal px-4 py-3 text-sm font-semibold text-navy shadow-sm transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal"
           >
             <CheckCircle2 className="h-4 w-4" />
             Accepted on arrival
@@ -138,8 +134,9 @@ export default function Handover() {
 
           <button
             type="button"
+            disabled={handoverSubmitted}
             onClick={() => handleLog('late')}
-            className="inline-flex items-center justify-center gap-2 rounded-xl border border-navy/15 bg-soft px-4 py-3 text-sm font-semibold text-navy transition hover:bg-brand/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+            className="inline-flex items-center justify-center gap-2 rounded-xl border border-navy/15 bg-soft px-4 py-3 text-sm font-semibold text-navy transition hover:bg-brand/10 disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
           >
             <Clock className="h-4 w-4 text-brand" />
             Accepted late
@@ -147,25 +144,30 @@ export default function Handover() {
 
           <button
             type="button"
+            disabled={handoverSubmitted}
             onClick={() => handleLog('refused')}
-            className="inline-flex items-center justify-center gap-2 rounded-xl bg-alert px-4 py-3 text-sm font-semibold text-white shadow-sm transition hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-alert"
+            className="inline-flex items-center justify-center gap-2 rounded-xl bg-alert px-4 py-3 text-sm font-semibold text-white shadow-sm transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-alert"
           >
             <ShieldAlert className="h-4 w-4" />
             Refused
           </button>
         </div>
 
-        {loggedOutcome && (
+        {handoverSubmitted && latestHandoverEntry && (
           <div className="rounded-xl border border-ok/30 bg-ok/5 p-4 text-sm text-navy">
             <p className="font-display font-semibold text-ok">
-              Outcome logged: this hospital&apos;s readiness will update
+              Outcome logged — simulated learning updated readiness prior in store
             </p>
             <p className="mt-1 text-xs text-navy/75">
-              {finalHosp?.name} readiness probability ({conditionCode}):{' '}
-              <span className="font-semibold">{Math.round(beforeP * 100)}%</span> →{' '}
+              {finalHosp?.name} ({conditionCode}) prior:{' '}
               <span className="font-semibold">
-                {Math.round(computeAfterP(loggedOutcome) * 100)}%
-              </span>
+                {Math.round(latestHandoverEntry.beforePrior * 100)}%
+              </span>{' '}
+              →{' '}
+              <span className="font-semibold">
+                {Math.round(latestHandoverEntry.afterPrior * 100)}%
+              </span>{' '}
+              (effective readiness now {Math.round(currentP * 100)}%, rules-based prototype update)
             </p>
           </div>
         )}

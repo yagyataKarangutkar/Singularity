@@ -173,11 +173,15 @@ export function rankHospitals({
   readiness,
   floods = [],
   reservations = [],
+  excludedIds = [],
   params = {},
 }) {
   const mergedParams = { ...DEFAULT_PARAMS, ...params };
   const { R } = mergedParams;
-  const hospitalList = unwrapArray(hospitals, 'hospitals');
+  const excludedSet = new Set(excludedIds || []);
+  const hospitalList = unwrapArray(hospitals, 'hospitals').filter(
+    (h) => !excludedSet.has(h.id)
+  );
   const readinessMap = normalizeReadinessMap(readiness);
   const conditionCode = scenario?.conditionCode || 'STEMI';
 
@@ -304,7 +308,7 @@ export function rankHospitals({
 
   precomputed.sort((a, b) => a.rawExpected - b.rawExpected || a.etaP80 - b.etaP80);
 
-  const ranking = precomputed.map(({ rawExpected, ...rest }, idx) => ({
+  const ranking = precomputed.map(({ rawExpected: _rawExpected, ...rest }, idx) => ({
     ...rest,
     rank: idx + 1,
   }));
@@ -319,12 +323,15 @@ export function rankHospitals({
   };
 }
 
-export function pickPlanB(result, planAId) {
-  const ranking = result?.ranking || [];
+export function pickPlanB(result, planAId, excludedIds = []) {
+  const excludedSet = new Set(excludedIds || []);
+  const ranking = (result?.ranking || []).filter(
+    (h) => !excludedSet.has(h.hospitalId)
+  );
   if (ranking.length === 0) return null;
 
   const planA = ranking.find((h) => h.hospitalId === planAId);
-  if (planA?.backupId) {
+  if (planA?.backupId && !excludedSet.has(planA.backupId)) {
     const backup = ranking.find((h) => h.hospitalId === planA.backupId);
     if (backup) return backup;
   }

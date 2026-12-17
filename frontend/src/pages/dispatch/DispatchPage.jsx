@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import { AlertTriangle, CheckCircle2, Radio } from 'lucide-react';
 import { useStore } from '../../store/index.js';
 
@@ -9,8 +8,11 @@ export default function DispatchPage() {
   const planAId = useStore((s) => s.planAId);
   const refusalCount = useStore((s) => s.refusalCount);
   const alert = useStore((s) => s.alert);
+  const dispatcherTakeover = useStore((s) => s.dispatcherTakeover);
+  const incidentEvents = useStore((s) => s.incidentEvents);
+  const takeoverDispatch = useStore((s) => s.takeoverDispatch);
 
-  const [takenOver, setTakenOver] = useState(false);
+  const takenOver = Boolean(dispatcherTakeover?.active);
 
   const planA = ranking.find((h) => h.hospitalId === planAId) || ranking[0];
 
@@ -23,13 +25,17 @@ export default function DispatchPage() {
           hospitalName: planA?.name || 'Routing...',
           etaMin: planA?.etaP80 ?? '--',
           status:
-            alert.status === 'accepted'
-              ? 'Pre-alert accepted'
-              : alert.status === 'declined'
-                ? 'Declined — switching'
-                : alert.status === 'sent'
-                  ? `Stage-${alert.stage} pre-alert sent`
-                  : 'Active',
+            takenOver
+              ? 'Coordinator takeover active'
+              : alert.status === 'accepted'
+                ? 'Pre-alert accepted'
+                : alert.status === 'declined'
+                  ? 'Declined — switching'
+                  : alert.status === 'silent'
+                    ? 'No reply — simulated IVR fallback'
+                    : alert.status === 'sent'
+                      ? `Stage-${alert.stage} pre-alert sent`
+                      : 'Active',
           refusals: refusalCount,
           isDemo: true,
         },
@@ -75,7 +81,7 @@ export default function DispatchPage() {
 
           <button
             type="button"
-            onClick={() => setTakenOver(true)}
+            onClick={() => takeoverDispatch('Dispatch Coordinator')}
             disabled={takenOver}
             className="rounded-xl bg-alert px-4 py-2 text-xs font-semibold text-white shadow-sm transition hover:opacity-90 disabled:opacity-60"
           >
@@ -84,10 +90,16 @@ export default function DispatchPage() {
         </div>
       )}
 
+      {alert.status === 'silent' && (
+        <div className="flex items-center gap-2 rounded-xl border border-brand/30 bg-brand/10 px-4 py-2.5 text-xs font-semibold text-navy">
+          Hospital did not reply within 90 s — simulated IVR fallback triggered; ambulance keeps moving.
+        </div>
+      )}
+
       {takenOver && (
         <div className="flex items-center gap-2 rounded-xl bg-ok/10 px-4 py-2.5 text-xs font-semibold text-ok">
           <CheckCircle2 className="h-4 w-4" />
-          Coordinator takeover logged (cosmetic prototype action).
+          Coordinator takeover active ({dispatcherTakeover.by}) — recorded in incident event history.
         </div>
       )}
 
@@ -133,6 +145,24 @@ export default function DispatchPage() {
           </tbody>
         </table>
       </div>
+
+      {incidentEvents.length > 0 && (
+        <section className="rounded-xl2 bg-white p-5 shadow-card space-y-2">
+          <h2 className="font-display text-sm font-semibold uppercase tracking-wide text-navy/60">
+            Incident event history
+          </h2>
+          <ul className="space-y-1 text-xs text-navy/75">
+            {incidentEvents.map((ev, idx) => (
+              <li key={`${ev.type}-${idx}`}>
+                <span className="font-semibold text-navy">{ev.type}</span>
+                {ev.hospitalId ? ` · ${ev.hospitalId}` : ''}
+                {ev.reasonCode || ev.reason ? ` (${ev.reasonCode || ev.reason})` : ''}
+                {ev.by ? ` · by ${ev.by}` : ''}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
     </div>
   );
 }

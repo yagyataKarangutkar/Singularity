@@ -34,10 +34,16 @@ export default function Navigation() {
   const planAId = useStore((s) => s.planAId);
   const planBId = useStore((s) => s.planBId);
   const alert = useStore((s) => s.alert);
+  const roadHazards = useStore((s) => s.roadHazards);
+  const routeNotice = useStore((s) => s.routeNotice);
+  const dispatcherTakeover = useStore((s) => s.dispatcherTakeover);
   const sendPreAlert = useStore((s) => s.sendPreAlert);
   const markRefused = useStore((s) => s.markRefused);
+  const reportRoadBlockage = useStore((s) => s.reportRoadBlockage);
 
   const [showRefusePicker, setShowRefusePicker] = useState(false);
+  const [showBlockPicker, setShowBlockPicker] = useState(false);
+  const [blockedHospitalId, setBlockedHospitalId] = useState('');
   const [toast, setToast] = useState(null);
 
   useEffect(() => {
@@ -65,18 +71,37 @@ export default function Navigation() {
 
   const hospitals = hospitalsData.hospitals || [];
   const floods = floodsData.floods || [];
-  const planA = ranking.find((h) => h.hospitalId === planAId) || ranking[0];
+  const activeHazards = [
+    ...(emergency.monsoon !== false ? floods : []),
+    ...(roadHazards || []),
+  ];
+  const planA = ranking.find((h) => h.hospitalId === planAId) || null;
   const planB = ranking.find((h) => h.hospitalId === planBId) || null;
 
   const handleSwitchToPlanB = (reasonCode) => {
     const nextHospitalName = planB?.name || 'Plan B';
     markRefused(reasonCode);
     setShowRefusePicker(false);
-    setToast(`Stage-2 pre-alert sent to ${nextHospitalName}`);
+    setToast(
+      planB
+        ? `Stage-2 pre-alert sent to ${nextHospitalName}`
+        : 'Refusal logged — no remaining eligible hospitals; dispatch alerted'
+    );
   };
 
   const handleRoadBlocked = () => {
-    setToast('Road block noted — crew notified (simulated stub)');
+    const targetId = blockedHospitalId || planAId;
+    if (!targetId) return;
+    const targetHosp = hospitals.find((h) => h.id === targetId);
+    const res = reportRoadBlockage({
+      affectsHospitalId: targetId,
+      label: `Simulated road blockage on ${targetHosp?.area || targetId} route`,
+      delayMin: 12,
+    });
+    setShowBlockPicker(false);
+    if (res?.notice) {
+      setToast(res.notice);
+    }
   };
 
   const statusBadgeClass =
@@ -101,6 +126,26 @@ export default function Navigation() {
           >
             Dismiss
           </button>
+        </div>
+      )}
+
+      {dispatcherTakeover?.active && (
+        <div className="flex items-center gap-2 rounded-xl2 border border-brand/30 bg-brand/10 px-4 py-3 text-xs font-semibold text-navy">
+          <CheckCircle2 className="h-4 w-4 text-brand" />
+          Dispatcher takeover active ({dispatcherTakeover.by}) — coordinator assisting routing.
+        </div>
+      )}
+
+      {!planA && (
+        <div className="flex items-center gap-2 rounded-xl2 border border-alert bg-alert/10 px-4 py-3 text-sm font-semibold text-alert">
+          <AlertTriangle className="h-5 w-5 shrink-0" />
+          No remaining eligible hospitals — all capable hospitals refused. Dispatch intervention required.
+        </div>
+      )}
+
+      {routeNotice && !toast && (
+        <div className="rounded-xl2 border border-brand/25 bg-white px-4 py-2.5 text-xs font-medium text-navy shadow-card">
+          {routeNotice}
         </div>
       )}
 
@@ -135,7 +180,7 @@ export default function Navigation() {
             planAId={planAId}
             planBId={planBId}
             routes={emergency.routes}
-            floods={floods}
+            floods={activeHazards}
           />
           <div className="flex flex-wrap items-center gap-4 px-1 text-xs text-navy/70">
             <span className="inline-flex items-center gap-1.5">
@@ -146,6 +191,9 @@ export default function Navigation() {
             </span>
             <span className="inline-flex items-center gap-1.5">
               <span className="h-2.5 w-5 rounded bg-brand/35" /> Flood delay segment
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <span className="h-1 w-5 border-b-2 border-dashed border-alert" /> Road blockage (simulated)
             </span>
           </div>
         </div>
@@ -216,7 +264,7 @@ export default function Navigation() {
             {alert.status === 'silent' && (
               <div className="flex items-center gap-2 rounded-xl border border-brand/25 bg-brand/10 px-3 py-2 text-xs font-medium text-navy">
                 <PhoneCall className="h-4 w-4 text-brand" />
-                IVR call triggered after 90 s — ambulance keeps moving
+                Simulated IVR call triggered after 90 s — ambulance keeps moving
               </div>
             )}
 
@@ -242,13 +290,45 @@ export default function Navigation() {
 
               <button
                 type="button"
-                onClick={handleRoadBlocked}
+                onClick={() => {
+                  setBlockedHospitalId(planAId || '');
+                  setShowBlockPicker((prev) => !prev);
+                }}
                 className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-navy/15 bg-white px-3.5 py-2.5 text-xs font-medium text-navy hover:bg-soft"
               >
                 <Route className="h-3.5 w-3.5" />
                 Road blocked here
               </button>
             </div>
+
+            {showBlockPicker && (
+              <div className="space-y-2 rounded-xl border border-brand/25 bg-soft p-3">
+                <p className="text-xs font-semibold text-navy">
+                  Report simulated road blockage (+12 min delay):
+                </p>
+                <div className="flex flex-wrap items-center gap-2">
+                  <select
+                    value={blockedHospitalId || planAId || ''}
+                    onChange={(e) => setBlockedHospitalId(e.target.value)}
+                    aria-label="Blocked route hospital"
+                    className="rounded-lg border border-navy/15 bg-white px-2.5 py-1.5 text-xs text-navy"
+                  >
+                    {ranking.map((h) => (
+                      <option key={h.hospitalId} value={h.hospitalId}>
+                        Route to {h.area} ({h.etaP80} min)
+                      </option>
+                    ))}
+                  </select>
+                  <button
+                    type="button"
+                    onClick={handleRoadBlocked}
+                    className="rounded-lg bg-brand px-3 py-1.5 text-xs font-semibold text-white hover:opacity-90"
+                  >
+                    Apply blockage &amp; re-rank
+                  </button>
+                </div>
+              </div>
+            )}
 
             {showRefusePicker && (
               <div className="space-y-2 rounded-xl border border-alert/30 bg-alert/5 p-3">
