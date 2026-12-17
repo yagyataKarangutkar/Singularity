@@ -1,0 +1,137 @@
+{
+  "_note": "Simulated emergency scenarios for Golden-Hour Routing prototype.",
+  "scenarios": [
+    {
+      "id": "kurla_stemi",
+      "title": "Suspected STEMI, Kurla, 7 pm, monsoon",
+      "conditionCode": "STEMI",
+      "unstable": false,
+      "hour": 19,
+      "monsoon": true,
+      "location": {
+        "label": "Kurla (W)",
+        "lat": 19.0728,
+        "lng": 72.8826
+      },
+      "etaBaseP80": {
+        "h_kurla_a": 12,
+        "h_kurla_b": 21,
+        "h_ghatkopar_c": 22,
+        "h_sion_d": 35,
+        "h_govandi_shatabdi": 18,
+        "h_bandra_e": 32,
+        "h_powai_f": 34,
+        "h_vikhroli_g": 28,
+        "h_dadar_h": 36,
+        "h_mulund_i": 45
+      },
+      "routes": {
+        "h_kurla_a": [
+          [19.0728, 72.8826],
+          [19.0727, 72.8835],
+          [19.0726, 72.8845]
+        ],
+        "h_kurla_b": [
+          [19.0728, 72.8826],
+          [19.0675, 72.889],
+          [19.061, 72.895],
+          [19.0522, 72.9005]
+        ],
+        "h_ghatkopar_c": [
+          [19.0728, 72.8826],
+          [19.079, 72.896],
+          [19.086, 72.908]
+        ],
+        "h_sion_d": [
+          [19.0728, 72.8826],
+          [19.058, 72.874],
+          [19.0434, 72.8632]
+        ]
+      }
+    },
+    {
+      "id": "bandra_stroke",
+      "title": "Acute Stroke, Bandra-Kurla Complex, 2 pm",
+      "conditionCode": "STROKE",
+      "unstable": false,
+      "hour": 14,
+      "monsoon": false,
+      "location": {
+        "label": "BKC",
+        "lat": 19.0653,
+        "lng": 72.8682
+      },
+      "etaBaseP80": {
+        "h_kurla_a": 14,
+        "h_kurla_b": 19,
+        "h_ghatkopar_c": 24,
+        "h_sion_d": 15,
+        "h_govandi_shatabdi": 25,
+        "h_bandra_e": 16,
+        "h_powai_f": 28,
+        "h_vikhroli_g": 26,
+        "h_dadar_h": 20,
+        "h_mulund_i": 42
+      },
+      "routes": {
+        "h_bandra_e": [
+          [19.0653, 72.8682],
+          [19.062, 72.849],
+          [19.0596, 72.8295]
+        ],
+        "h_sion_d": [
+          [19.0653, 72.8682],
+          [19.054, 72.866],
+          [19.0434, 72.8632]
+        ],
+        "h_kurla_b": [
+          [19.0653, 72.8682],
+          [19.059, 72.884],
+          [19.0522, 72.9005]
+        ]
+      }
+    },
+    {
+      "id": "sion_head_trauma",
+      "title": "Head Trauma (RTA), Sion Circle, 11 pm",
+      "conditionCode": "HEAD_TRAUMA",
+      "unstable": false,
+      "hour": 23,
+      "monsoon": false,
+      "location": {
+        "label": "Sion Circle",
+        "lat": 19.0405,
+        "lng": 72.8619
+      },
+      "etaBaseP80": {
+        "h_kurla_a": 18,
+        "h_kurla_b": 22,
+        "h_ghatkopar_c": 27,
+        "h_sion_d": 7,
+        "h_govandi_shatabdi": 24,
+        "h_bandra_e": 19,
+        "h_powai_f": 30,
+        "h_vikhroli_g": 29,
+        "h_dadar_h": 12,
+        "h_mulund_i": 40
+      },
+      "routes": {
+        "h_sion_d": [
+          [19.0405, 72.8619],
+          [19.042, 72.8625],
+          [19.0434, 72.8632]
+        ],
+        "h_dadar_h": [
+          [19.0405, 72.8619],
+          [19.029, 72.855],
+          [19.0178, 72.8478]
+        ],
+        "h_bandra_e": [
+          [19.0405, 72.8619],
+          [19.05, 72.845],
+          [19.0596, 72.8295]
+        ]
+      }
+    }
+  ]
+}

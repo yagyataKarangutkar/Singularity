@@ -1,0 +1,113 @@
+{
+  "_note": "Simulated inter-hospital transfer ETAs in minutes for one-step backup lookahead.",
+  "h_kurla_a": {
+    "h_kurla_b": 14,
+    "h_ghatkopar_c": 10,
+    "h_sion_d": 18,
+    "h_govandi_shatabdi": 12,
+    "h_bandra_e": 22,
+    "h_powai_f": 20,
+    "h_vikhroli_g": 16,
+    "h_dadar_h": 24,
+    "h_mulund_i": 32
+  },
+  "h_kurla_b": {
+    "h_kurla_a": 14,
+    "h_ghatkopar_c": 15,
+    "h_sion_d": 8,
+    "h_govandi_shatabdi": 9,
+    "h_bandra_e": 20,
+    "h_powai_f": 22,
+    "h_vikhroli_g": 18,
+    "h_dadar_h": 16,
+    "h_mulund_i": 34
+  },
+  "h_ghatkopar_c": {
+    "h_kurla_a": 10,
+    "h_kurla_b": 15,
+    "h_sion_d": 15,
+    "h_govandi_shatabdi": 14,
+    "h_bandra_e": 24,
+    "h_powai_f": 14,
+    "h_vikhroli_g": 10,
+    "h_dadar_h": 22,
+    "h_mulund_i": 24
+  },
+  "h_sion_d": {
+    "h_kurla_a": 18,
+    "h_kurla_b": 8,
+    "h_ghatkopar_c": 15,
+    "h_govandi_shatabdi": 16,
+    "h_bandra_e": 12,
+    "h_powai_f": 24,
+    "h_vikhroli_g": 22,
+    "h_dadar_h": 10,
+    "h_mulund_i": 35
+  },
+  "h_govandi_shatabdi": {
+    "h_kurla_a": 12,
+    "h_kurla_b": 9,
+    "h_ghatkopar_c": 14,
+    "h_sion_d": 16,
+    "h_bandra_e": 26,
+    "h_powai_f": 22,
+    "h_vikhroli_g": 16,
+    "h_dadar_h": 22,
+    "h_mulund_i": 30
+  },
+  "h_bandra_e": {
+    "h_kurla_a": 22,
+    "h_kurla_b": 20,
+    "h_ghatkopar_c": 24,
+    "h_sion_d": 12,
+    "h_govandi_shatabdi": 26,
+    "h_powai_f": 25,
+    "h_vikhroli_g": 28,
+    "h_dadar_h": 14,
+    "h_mulund_i": 38
+  },
+  "h_powai_f": {
+    "h_kurla_a": 20,
+    "h_kurla_b": 22,
+    "h_ghatkopar_c": 14,
+    "h_sion_d": 24,
+    "h_govandi_shatabdi": 22,
+    "h_bandra_e": 25,
+    "h_vikhroli_g": 10,
+    "h_dadar_h": 28,
+    "h_mulund_i": 20
+  },
+  "h_vikhroli_g": {
+    "h_kurla_a": 16,
+    "h_kurla_b": 18,
+    "h_ghatkopar_c": 10,
+    "h_sion_d": 22,
+    "h_govandi_shatabdi": 16,
+    "h_bandra_e": 28,
+    "h_powai_f": 10,
+    "h_dadar_h": 26,
+    "h_mulund_i": 18
+  },
+  "h_dadar_h": {
+    "h_kurla_a": 24,
+    "h_kurla_b": 16,
+    "h_ghatkopar_c": 22,
+    "h_sion_d": 10,
+    "h_govandi_shatabdi": 22,
+    "h_bandra_e": 14,
+    "h_powai_f": 28,
+    "h_vikhroli_g": 26,
+    "h_mulund_i": 36
+  },
+  "h_mulund_i": {
+    "h_kurla_a": 32,
+    "h_kurla_b": 34,
+    "h_ghatkopar_c": 24,
+    "h_sion_d": 35,
+    "h_govandi_shatabdi": 30,
+    "h_bandra_e": 38,
+    "h_powai_f": 20,
+    "h_vikhroli_g": 18,
+    "h_dadar_h": 36
+  }
+}

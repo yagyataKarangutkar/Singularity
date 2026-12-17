@@ -1,0 +1,135 @@
+{
+  "_note": "Simulated readiness beacon data. 6 toggles per hospital; confirmations >= 240 min are treated as unconfirmed.",
+  "readiness": [
+    {
+      "hospitalId": "h_kurla_a",
+      "prior": { "STEMI": 0.4, "STROKE": 0.55, "HEAD_TRAUMA": 0.45 },
+      "toggles": {
+        "icuBeds": true,
+        "ventilator": true,
+        "cathLab": false,
+        "ct": true,
+        "neurosurgeonOnCall": false,
+        "oNegBlood": true
+      },
+      "lastConfirmedMinAgo": null
+    },
+    {
+      "hospitalId": "h_kurla_b",
+      "prior": { "STEMI": 0.79, "STROKE": 0.7, "HEAD_TRAUMA": 0.5 },
+      "toggles": {
+        "icuBeds": true,
+        "ventilator": true,
+        "cathLab": true,
+        "ct": true,
+        "neurosurgeonOnCall": false,
+        "oNegBlood": true
+      },
+      "lastConfirmedMinAgo": 20
+    },
+    {
+      "hospitalId": "h_ghatkopar_c",
+      "prior": { "STEMI": 0.15, "STROKE": 0.5, "HEAD_TRAUMA": 0.4 },
+      "toggles": {
+        "icuBeds": true,
+        "ventilator": false,
+        "cathLab": false,
+        "ct": true,
+        "neurosurgeonOnCall": false,
+        "oNegBlood": false
+      },
+      "lastConfirmedMinAgo": null
+    },
+    {
+      "hospitalId": "h_sion_d",
+      "prior": { "STEMI": 0.5, "STROKE": 0.65, "HEAD_TRAUMA": 0.7 },
+      "toggles": {
+        "icuBeds": true,
+        "ventilator": true,
+        "cathLab": true,
+        "ct": true,
+        "neurosurgeonOnCall": true,
+        "oNegBlood": true
+      },
+      "lastConfirmedMinAgo": 170
+    },
+    {
+      "hospitalId": "h_govandi_shatabdi",
+      "prior": { "STEMI": 0.1, "STROKE": 0.25, "HEAD_TRAUMA": 0.15 },
+      "toggles": {
+        "icuBeds": false,
+        "ventilator": false,
+        "cathLab": false,
+        "ct": true,
+        "neurosurgeonOnCall": false,
+        "oNegBlood": false
+      },
+      "lastConfirmedMinAgo": 35
+    },
+    {
+      "hospitalId": "h_bandra_e",
+      "prior": { "STEMI": 0.7, "STROKE": 0.75, "HEAD_TRAUMA": 0.8 },
+      "toggles": {
+        "icuBeds": true,
+        "ventilator": true,
+        "cathLab": true,
+        "ct": true,
+        "neurosurgeonOnCall": true,
+        "oNegBlood": true
+      },
+      "lastConfirmedMinAgo": 45
+    },
+    {
+      "hospitalId": "h_powai_f",
+      "prior": { "STEMI": 0.65, "STROKE": 0.72, "HEAD_TRAUMA": 0.68 },
+      "toggles": {
+        "icuBeds": true,
+        "ventilator": true,
+        "cathLab": true,
+        "ct": true,
+        "neurosurgeonOnCall": true,
+        "oNegBlood": true
+      },
+      "lastConfirmedMinAgo": 140
+    },
+    {
+      "hospitalId": "h_vikhroli_g",
+      "prior": { "STEMI": 0.3, "STROKE": 0.62, "HEAD_TRAUMA": 0.35 },
+      "toggles": {
+        "icuBeds": true,
+        "ventilator": true,
+        "cathLab": false,
+        "ct": true,
+        "neurosurgeonOnCall": false,
+        "oNegBlood": false
+      },
+      "lastConfirmedMinAgo": 250
+    },
+    {
+      "hospitalId": "h_dadar_h",
+      "prior": { "STEMI": 0.6, "STROKE": 0.68, "HEAD_TRAUMA": 0.65 },
+      "toggles": {
+        "icuBeds": true,
+        "ventilator": true,
+        "cathLab": true,
+        "ct": true,
+        "neurosurgeonOnCall": true,
+        "oNegBlood": true
+      },
+      "lastConfirmedMinAgo": 30
+    },
+    {
+      "hospitalId": "h_mulund_i",
+      "prior": { "STEMI": 0.2, "STROKE": 0.2, "HEAD_TRAUMA": 0.2 },
+      "toggles": {
+        "icuBeds": false,
+        "ventilator": false,
+        "cathLab": false,
+        "ct": false,
+        "neurosurgeonOnCall": false,
+        "oNegBlood": false
+      },
+      "lastConfirmedMinAgo": null
+    }
+  ]
+}

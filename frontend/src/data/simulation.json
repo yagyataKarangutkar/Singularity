@@ -1,0 +1,21 @@
+{
+  "label": "Simulated",
+  "note": "Illustrative until the small JS simulation replaces it",
+  "runs": 500,
+  "nearest": {
+    "avgMinToDefinitive": 71,
+    "secondTransferPct": 23
+  },
+  "ours": {
+    "avgMinToDefinitive": 58,
+    "secondTransferPct": 9
+  },
+  "byHour": [
+    { "hour": "17:00", "nearest": 66, "ours": 55 },
+    { "hour": "18:00", "nearest": 69, "ours": 56 },
+    { "hour": "19:00", "nearest": 74, "ours": 59 },
+    { "hour": "20:00", "nearest": 75, "ours": 60 },
+    { "hour": "21:00", "nearest": 72, "ours": 58 },
+    { "hour": "22:00", "nearest": 68, "ours": 56 }
+  ]
+}

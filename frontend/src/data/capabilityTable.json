@@ -1,0 +1,16 @@
+{
+  "_note": "Simulated capability mapping table (clinician-owned, unreviewed dummy version).",
+  "version": "0.1-unreviewed",
+  "STEMI": {
+    "requires": ["cathLab24x7"],
+    "toggles": ["cathLab"]
+  },
+  "STROKE": {
+    "requires": ["ct", "thrombolysis"],
+    "toggles": ["ct"]
+  },
+  "HEAD_TRAUMA": {
+    "requires": ["neurosurgery", "ot"],
+    "toggles": ["neurosurgeonOnCall", "oNegBlood"]
+  }
+}

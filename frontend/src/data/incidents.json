@@ -1,0 +1,55 @@
+{
+  "_note": "Simulated dispatch incident feed for Golden-Hour Routing prototype.",
+  "incidents": [
+    {
+      "id": "inc_101",
+      "conditionCode": "STEMI",
+      "area": "Chembur",
+      "hospitalName": "Chembur Heart & Vascular Centre (sim)",
+      "etaMin": 14,
+      "status": "En route",
+      "refusals": 0,
+      "ageBand": "55-64"
+    },
+    {
+      "id": "inc_102",
+      "conditionCode": "STROKE",
+      "area": "BKC",
+      "hospitalName": "Bandra West Neuro & Spine (sim)",
+      "etaMin": 16,
+      "status": "Pre-alert accepted",
+      "refusals": 0,
+      "ageBand": "65-74"
+    },
+    {
+      "id": "inc_103",
+      "conditionCode": "HEAD_TRAUMA",
+      "area": "Sion Circle",
+      "hospitalName": "Sion Trauma & Cardiac Institute (sim)",
+      "etaMin": 7,
+      "status": "Handover complete",
+      "refusals": 0,
+      "ageBand": "25-34"
+    },
+    {
+      "id": "inc_104",
+      "conditionCode": "STEMI",
+      "area": "Ghatkopar",
+      "hospitalName": "Ghatkopar City General (sim)",
+      "etaMin": 19,
+      "status": "Switched to Plan B",
+      "refusals": 1,
+      "ageBand": "45-54"
+    },
+    {
+      "id": "inc_105",
+      "conditionCode": "STROKE",
+      "area": "Dadar",
+      "hospitalName": "Dadar Central Medical Centre (sim)",
+      "etaMin": 11,
+      "status": "En route",
+      "refusals": 0,
+      "ageBand": "70-79"
+    }
+  ]
+}

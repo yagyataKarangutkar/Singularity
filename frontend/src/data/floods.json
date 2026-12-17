@@ -1,0 +1,38 @@
+{
+  "_note": "Simulated monsoon flood segments around Kurla and Sion.",
+  "floods": [
+    {
+      "id": "f1",
+      "label": "Kurla station road (simulated flood)",
+      "polyline": [
+        [19.069, 72.885],
+        [19.064, 72.892]
+      ],
+      "delayMin": 3,
+      "affects": ["h_kurla_b"],
+      "active": true
+    },
+    {
+      "id": "f2",
+      "label": "Sion-Dharavi underpass waterlogging (simulated flood)",
+      "polyline": [
+        [19.049, 72.868],
+        [19.045, 72.865]
+      ],
+      "delayMin": 4,
+      "affects": ["h_dadar_h"],
+      "active": true
+    },
+    {
+      "id": "f3",
+      "label": "LBS Marg Kurla-Ghatkopar stretch (simulated flood)",
+      "polyline": [
+        [19.077, 72.891],
+        [19.082, 72.901]
+      ],
+      "delayMin": 2,
+      "affects": ["h_powai_f"],
+      "active": true
+    }
+  ]
+}

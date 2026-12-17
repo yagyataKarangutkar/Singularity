@@ -1,0 +1,266 @@
+{
+  "_note": "Simulated dummy data for Golden-Hour Routing prototype. Not real hospital data (except Shatabdi Hospital Govandi's documented ICU closure).",
+  "hospitals": [
+    {
+      "id": "h_kurla_a",
+      "name": "Kurla Nursing & Cardiac Home (sim)",
+      "area": "Kurla",
+      "type": "private",
+      "lat": 19.0726,
+      "lng": 72.8845,
+      "tier": 0,
+      "phone": "+91 00000 00001",
+      "services": {
+        "cathLab24x7": true,
+        "ct": true,
+        "thrombolysis": true,
+        "neurosurgery": false,
+        "ot": true,
+        "icu": true,
+        "bloodBank": true,
+        "stabilise": true
+      },
+      "listedIcuBeds": 8,
+      "d": {
+        "STEMI": 60,
+        "STROKE": 45,
+        "HEAD_TRAUMA": 70
+      }
+    },
+    {
+      "id": "h_kurla_b",
+      "name": "Chembur Heart & Vascular Centre (sim)",
+      "area": "Chembur",
+      "type": "private",
+      "lat": 19.0522,
+      "lng": 72.9005,
+      "tier": 2,
+      "phone": "+91 00000 00002",
+      "services": {
+        "cathLab24x7": true,
+        "ct": true,
+        "thrombolysis": true,
+        "neurosurgery": false,
+        "ot": true,
+        "icu": true,
+        "bloodBank": true,
+        "stabilise": true
+      },
+      "listedIcuBeds": 14,
+      "d": {
+        "STEMI": 35,
+        "STROKE": 30,
+        "HEAD_TRAUMA": 55
+      }
+    },
+    {
+      "id": "h_ghatkopar_c",
+      "name": "Ghatkopar City General (sim)",
+      "area": "Ghatkopar",
+      "type": "trust",
+      "lat": 19.086,
+      "lng": 72.908,
+      "tier": 1,
+      "phone": "+91 00000 00003",
+      "services": {
+        "cathLab24x7": true,
+        "ct": true,
+        "thrombolysis": true,
+        "neurosurgery": false,
+        "ot": true,
+        "icu": true,
+        "bloodBank": true,
+        "stabilise": true
+      },
+      "listedIcuBeds": 12,
+      "d": {
+        "STEMI": 25,
+        "STROKE": 35,
+        "HEAD_TRAUMA": 60
+      }
+    },
+    {
+      "id": "h_sion_d",
+      "name": "Sion Trauma & Cardiac Institute (sim)",
+      "area": "Sion",
+      "type": "public",
+      "lat": 19.0434,
+      "lng": 72.8632,
+      "tier": 2,
+      "phone": "+91 00000 00004",
+      "services": {
+        "cathLab24x7": true,
+        "ct": true,
+        "thrombolysis": true,
+        "neurosurgery": true,
+        "ot": true,
+        "icu": true,
+        "bloodBank": true,
+        "stabilise": true
+      },
+      "listedIcuBeds": 20,
+      "d": {
+        "STEMI": 22,
+        "STROKE": 28,
+        "HEAD_TRAUMA": 40
+      }
+    },
+    {
+      "id": "h_govandi_shatabdi",
+      "name": "Shatabdi Hospital, Govandi",
+      "area": "Govandi",
+      "type": "public",
+      "lat": 19.0544,
+      "lng": 72.9212,
+      "tier": 0,
+      "realFact": "ICU shut since Feb 2025 (FPJ)",
+      "phone": "+91 00000 00005",
+      "services": {
+        "cathLab24x7": false,
+        "ct": true,
+        "thrombolysis": false,
+        "neurosurgery": false,
+        "ot": true,
+        "icu": false,
+        "bloodBank": true,
+        "stabilise": true
+      },
+      "listedIcuBeds": 10,
+      "d": {
+        "STEMI": 90,
+        "STROKE": 50,
+        "HEAD_TRAUMA": 75
+      }
+    },
+    {
+      "id": "h_bandra_e",
+      "name": "Bandra West Neuro & Spine (sim)",
+      "area": "Bandra",
+      "type": "private",
+      "lat": 19.0596,
+      "lng": 72.8295,
+      "tier": 2,
+      "phone": "+91 00000 00006",
+      "services": {
+        "cathLab24x7": true,
+        "ct": true,
+        "thrombolysis": true,
+        "neurosurgery": true,
+        "ot": true,
+        "icu": true,
+        "bloodBank": true,
+        "stabilise": true
+      },
+      "listedIcuBeds": 16,
+      "d": {
+        "STEMI": 38,
+        "STROKE": 25,
+        "HEAD_TRAUMA": 35
+      }
+    },
+    {
+      "id": "h_powai_f",
+      "name": "Powai Lakeview Multispeciality (sim)",
+      "area": "Powai",
+      "type": "private",
+      "lat": 19.1176,
+      "lng": 72.906,
+      "tier": 2,
+      "phone": "+91 00000 00007",
+      "services": {
+        "cathLab24x7": true,
+        "ct": true,
+        "thrombolysis": true,
+        "neurosurgery": true,
+        "ot": true,
+        "icu": true,
+        "bloodBank": true,
+        "stabilise": true
+      },
+      "listedIcuBeds": 18,
+      "d": {
+        "STEMI": 32,
+        "STROKE": 24,
+        "HEAD_TRAUMA": 38
+      }
+    },
+    {
+      "id": "h_vikhroli_g",
+      "name": "Vikhroli East Care Hospital (sim)",
+      "area": "Vikhroli",
+      "type": "private",
+      "lat": 19.111,
+      "lng": 72.928,
+      "tier": 1,
+      "phone": "+91 00000 00008",
+      "services": {
+        "cathLab24x7": false,
+        "ct": true,
+        "thrombolysis": true,
+        "neurosurgery": false,
+        "ot": true,
+        "icu": true,
+        "bloodBank": false,
+        "stabilise": true
+      },
+      "listedIcuBeds": 6,
+      "d": {
+        "STEMI": 75,
+        "STROKE": 32,
+        "HEAD_TRAUMA": 65
+      }
+    },
+    {
+      "id": "h_dadar_h",
+      "name": "Dadar Central Medical Centre (sim)",
+      "area": "Dadar",
+      "type": "trust",
+      "lat": 19.0178,
+      "lng": 72.8478,
+      "tier": 2,
+      "phone": "+91 00000 00009",
+      "services": {
+        "cathLab24x7": true,
+        "ct": true,
+        "thrombolysis": true,
+        "neurosurgery": true,
+        "ot": true,
+        "icu": true,
+        "bloodBank": true,
+        "stabilise": true
+      },
+      "listedIcuBeds": 15,
+      "d": {
+        "STEMI": 30,
+        "STROKE": 26,
+        "HEAD_TRAUMA": 42
+      }
+    },
+    {
+      "id": "h_mulund_i",
+      "name": "Mulund Hills Memorial (sim)",
+      "area": "Mulund",
+      "type": "private",
+      "lat": 19.1726,
+      "lng": 72.9565,
+      "tier": 1,
+      "phone": "+91 00000 00010",
+      "services": {
+        "cathLab24x7": false,
+        "ct": false,
+        "thrombolysis": false,
+        "neurosurgery": false,
+        "ot": false,
+        "icu": false,
+        "bloodBank": false,
+        "stabilise": true
+      },
+      "listedIcuBeds": 4,
+      "d": {
+        "STEMI": 95,
+        "STROKE": 80,
+        "HEAD_TRAUMA": 90
+      }
+    }
+  ]
+}
