@@ -1,8 +1,21 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { X } from 'lucide-react';
+import { ArrowUpRight, MapPin, ShieldCheck, X } from 'lucide-react';
 import RealVsSimulated from './RealVsSimulated.jsx';
 import SimulatedBadge from './SimulatedBadge.jsx';
+
+const PLATFORM_LINKS = [
+  { label: 'How It Works', to: '/#how-it-works' },
+  { label: 'Simulation Charts', to: '/simulation' },
+  { label: 'Switch Roles', to: '/login' },
+];
+
+const WORKFLOW_LINKS = [
+  { label: 'Ambulance Crew', to: '/crew/new-emergency' },
+  { label: 'Hospital ED Beacon', to: '/hospital/dashboard' },
+  { label: 'Dispatch Supervisor', to: '/dispatch' },
+  { label: 'Family Tracking', to: '/family/demo-token' },
+];
 
 export default function Footer() {
   const [showModal, setShowModal] = useState(false);
@@ -10,48 +23,109 @@ export default function Footer() {
   return (
     <>
       <footer className="border-t border-[#292825] bg-[#171717] text-[#FFFCF7]">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-6 px-5 py-10">
-          <div className="space-y-2">
-            <div className="flex items-center gap-3">
-              <span className="inline-flex h-5 w-5 items-center justify-center rounded bg-[#E8590C] text-[#FFFCF7]">
-                <svg viewBox="0 0 16 16" className="h-3 w-3" aria-hidden="true">
-                  <path d="M6.5 2h3v4.5H14v3H9.5V14h-3V9.5H2v-3h4.5z" fill="currentColor" />
-                </svg>
-              </span>
-              <span className="font-display text-base font-bold tracking-tight text-[#FFFCF7]">
-                Golden Hour
-              </span>
-              <SimulatedBadge className="border-[#292825] bg-[#292825] text-[#FFFCF7]" />
+        <div className="mx-auto max-w-[1400px] px-6 pb-8 pt-14 lg:px-10 lg:pt-16">
+          {/* Main editorial footer grid */}
+          <div className="grid gap-10 pb-12 lg:grid-cols-12 lg:gap-8">
+            {/* Brand & summary */}
+            <div className="space-y-4 lg:col-span-5">
+              <div className="flex flex-wrap items-center gap-3">
+                <Link
+                  to="/"
+                  className="inline-flex items-center gap-2.5 font-display text-lg font-bold tracking-[-0.02em] text-[#FFFCF7]"
+                >
+                  <span className="inline-flex h-5 w-5 items-center justify-center rounded-[5px] bg-[#E8590C] text-[#FFFCF7]">
+                    <svg viewBox="0 0 16 16" className="h-3 w-3" aria-hidden="true">
+                      <path d="M6.5 2h3v4.5H14v3H9.5V14h-3V9.5H2v-3h4.5z" fill="currentColor" />
+                    </svg>
+                  </span>
+                  <span>Golden Hour</span>
+                </Link>
+                <SimulatedBadge variant="dark" />
+              </div>
+
+              <p className="max-w-sm text-sm leading-relaxed text-[#858078]">
+                Readiness-based ambulance routing for Mumbai — sending every patient to the hospital that&apos;s prepared to treat them, not merely nearest.
+              </p>
+
+              <div className="inline-flex items-center gap-2 text-xs font-medium text-[#EAE4DA]/80">
+                <MapPin className="h-3.5 w-3.5 text-[#E8590C]" />
+                <span>Mumbai, India · Plan B pre-computed before departure</span>
+              </div>
             </div>
-            <p className="text-xs text-[#858078]">
-              Expected-time emergency routing prototype · Mumbai, India · All patient, readiness, and outcome data is simulated.
-            </p>
+
+            {/* Platform navigation */}
+            <div className="space-y-3 lg:col-span-2">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#858078]">
+                Platform
+              </p>
+              <ul className="space-y-2.5 text-sm">
+                {PLATFORM_LINKS.map((item) => (
+                  <li key={item.label}>
+                    <Link
+                      to={item.to}
+                      className="text-[#EAE4DA]/85 transition hover:text-[#E8590C]"
+                    >
+                      {item.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            {/* Role workflows */}
+            <div className="space-y-3 lg:col-span-2">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#858078]">
+                Workflows
+              </p>
+              <ul className="space-y-2.5 text-sm">
+                {WORKFLOW_LINKS.map((item) => (
+                  <li key={item.label}>
+                    <Link
+                      to={item.to}
+                      className="text-[#EAE4DA]/85 transition hover:text-[#E8590C]"
+                    >
+                      {item.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            {/* Data honesty & audit modal trigger */}
+            <div className="space-y-3 lg:col-span-3">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#858078]">
+                Prototype Transparency
+              </p>
+              <p className="text-xs leading-relaxed text-[#858078]">
+                Street routes use OpenStreetMap / OSRM geometry; readiness beacons, refusal events, and simulation figures are synthetic prototype data.
+              </p>
+              <button
+                type="button"
+                onClick={() => setShowModal(true)}
+                className="inline-flex items-center gap-2 rounded-xl border border-[#3A3833] bg-[#292825] px-4 py-2.5 text-xs font-semibold text-[#FFFCF7] transition hover:border-[#E8590C] hover:text-[#E8590C]"
+              >
+                <ShieldCheck className="h-3.5 w-3.5 text-[#E8590C]" />
+                <span>Real vs simulated data</span>
+                <ArrowUpRight className="h-3.5 w-3.5" />
+              </button>
+            </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-5 text-xs">
-            <Link to="/crew/new-emergency" className="text-[#EAE4DA]/80 transition hover:text-[#E8590C]">
-              Crews
-            </Link>
-            <Link to="/hospital/dashboard" className="text-[#EAE4DA]/80 transition hover:text-[#E8590C]">
-              Hospitals
-            </Link>
-            <Link to="/simulation" className="text-[#EAE4DA]/80 transition hover:text-[#E8590C]">
-              Simulation
-            </Link>
-            <button
-              type="button"
-              onClick={() => setShowModal(true)}
-              className="rounded-full border border-[#858078]/40 px-4 py-2 text-xs font-semibold text-[#FFFCF7] transition hover:border-[#E8590C] hover:text-[#E8590C]"
-            >
-              Real vs simulated data
-            </button>
+          {/* Bottom hairline bar */}
+          <div className="flex flex-wrap items-center justify-between gap-4 border-t border-[#292825] pt-6 text-xs text-[#858078]">
+            <p>
+              Golden Hour · Expected-time emergency routing prototype · Not for live clinical dispatch.
+            </p>
+            <p className="font-mono text-[11px] text-[#858078]">
+              E[T] = ETA(P80) + p·D + (1 − p)·(R + backup)
+            </p>
           </div>
         </div>
       </footer>
 
       {showModal && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#171717]/70 p-4 backdrop-blur-sm"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#171717]/75 p-4 backdrop-blur-sm"
           role="dialog"
           aria-modal="true"
           aria-label="Real vs simulated data"
