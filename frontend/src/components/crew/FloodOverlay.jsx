@@ -27,16 +27,16 @@ export default function FloodOverlay({
                 pane={pane}
                 positions={snappedPositions}
                 pathOptions={{
-                  color: isBlockage ? '#F0605D' : '#3765E0',
+                  color: isBlockage ? '#B75B50' : '#C18A45',
                   weight: isBlockage ? 8 : 10,
                   lineCap: 'round',
                   lineJoin: 'round',
                   dashArray: isBlockage ? '6 8' : undefined,
-                  opacity: isBlockage ? 0.9 : 0.4,
+                  opacity: isBlockage ? 0.92 : 0.45,
                 }}
               >
                 <Tooltip sticky>
-                  <div className="text-xs font-medium">
+                  <div className="text-xs font-medium text-[#171717]">
                     {flood.label} (+{flood.delayMin} min)
                   </div>
                 </Tooltip>
@@ -48,14 +48,14 @@ export default function FloodOverlay({
                 center={flood.blockedPoint}
                 radius={7}
                 pathOptions={{
-                  color: '#FFFFFF',
-                  fillColor: '#F0605D',
+                  color: '#FFFCF7',
+                  fillColor: '#B75B50',
                   fillOpacity: 1,
                   weight: 2,
                 }}
               >
                 <Tooltip direction="top" offset={[0, -6]}>
-                  <span className="text-xs font-semibold text-alert">
+                  <span className="text-xs font-semibold text-[#B75B50]">
                     Blocked: {flood.label}
                   </span>
                 </Tooltip>

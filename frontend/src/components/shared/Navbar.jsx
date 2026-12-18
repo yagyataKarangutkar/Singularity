@@ -1,28 +1,59 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { Menu, X } from 'lucide-react';
-import SimulatedBadge from './SimulatedBadge.jsx';
+import gsap from 'gsap';
+import {
+  Ambulance,
+  Building2,
+  ChevronDown,
+  Menu,
+  Radio,
+  Users,
+  X,
+} from 'lucide-react';
 import { useStore } from '../../store/index.js';
 
 const NAV_LINKS = [
-  { label: 'How it works', to: '/#how-it-works', hash: 'how-it-works' },
-  { label: 'For Crews', to: '/crew/new-emergency' },
-  { label: 'For Hospitals', to: '/hospital/dashboard' },
-  { label: 'Simulation', to: '/simulation' },
+  { label: 'How It Works', to: '/#how-it-works', hash: 'how-it-works' },
+  { label: 'For Crews', to: '/crew/new-emergency', matchPrefix: '/crew' },
+  { label: 'For Hospitals', to: '/hospital/dashboard', matchPrefix: '/hospital' },
+  { label: 'Simulation', to: '/simulation', matchPrefix: '/simulation' },
 ];
 
-const ROLE_SWITCHES = [
-  { label: 'Crew', role: 'crew', to: '/crew/new-emergency' },
-  { label: 'Hospital', role: 'hospital', to: '/hospital/dashboard' },
-  { label: 'Dispatch', role: 'dispatch', to: '/dispatch' },
-  { label: 'Family', role: 'family', to: '/family/demo-token' },
-  { label: 'Simulation', role: null, to: '/simulation' },
+const ROLE_OPTIONS = [
+  {
+    label: 'Ambulance Crew',
+    role: 'crew',
+    to: '/crew/new-emergency',
+    matchPrefix: '/crew',
+    Icon: Ambulance,
+  },
+  {
+    label: 'Hospital ED / Beacon',
+    role: 'hospital',
+    to: '/hospital/dashboard',
+    matchPrefix: '/hospital',
+    Icon: Building2,
+  },
+  {
+    label: 'Dispatch Coordinator',
+    role: 'dispatch',
+    to: '/dispatch',
+    matchPrefix: '/dispatch',
+    Icon: Radio,
+  },
+  {
+    label: 'Family View',
+    role: 'family',
+    to: '/family/demo-token',
+    matchPrefix: '/family',
+    Icon: Users,
+  },
 ];
 
 function BrandMark() {
   return (
-    <span className="inline-flex h-6 w-6 items-center justify-center rounded-md bg-[#E8590C] text-white">
-      <svg viewBox="0 0 16 16" className="h-3.5 w-3.5" aria-hidden="true">
+    <span className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-[5px] bg-[#E8590C] text-[#FFFCF7]">
+      <svg viewBox="0 0 16 16" className="h-3 w-3" aria-hidden="true">
         <path d="M6.5 2h3v4.5H14v3H9.5V14h-3V9.5H2v-3h4.5z" fill="currentColor" />
       </svg>
     </span>
@@ -33,39 +64,106 @@ export default function Navbar() {
   const location = useLocation();
   const navigate = useNavigate();
   const setRole = useStore((s) => s.setRole);
+  const currentRole = useStore((s) => s.role);
+
   const isLanding = location.pathname === '/';
+  const isLogin = location.pathname === '/login';
+
   const [scrolled, setScrolled] = useState(false);
+  const [rolesOpen, setRolesOpen] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
 
+  const dropdownRef = useRef(null);
+  const mobileDrawerRef = useRef(null);
+
   useEffect(() => {
+    setRolesOpen(false);
     setMobileOpen(false);
   }, [location.pathname]);
 
   useEffect(() => {
-    if (!isLanding) {
-      setScrolled(false);
-      return undefined;
-    }
-    const onScroll = () => setScrolled(window.scrollY > 48);
+    if (!mobileOpen) return undefined;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = prev;
+    };
+  }, [mobileOpen]);
+
+  useEffect(() => {
+    const onScroll = () => {
+      const next = window.scrollY > 24;
+      setScrolled((prev) => (prev !== next ? next : prev));
+    };
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
   }, [isLanding]);
 
-  const handleSwitch = (item) => {
-    if (item.role) setRole(item.role);
-    setMobileOpen(false);
-    navigate(item.to);
+  useEffect(() => {
+    const onPointerDown = (e) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(e.target)) {
+        setRolesOpen(false);
+      }
+    };
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') {
+        setRolesOpen(false);
+        setMobileOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', onPointerDown);
+    document.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', onPointerDown);
+      document.removeEventListener('keydown', onKeyDown);
+    };
+  }, []);
+
+  useEffect(() => {
+    const drawer = mobileDrawerRef.current;
+    if (!mobileOpen || !drawer) return undefined;
+    const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
+    if (reduced) return undefined;
+
+    const ctx = gsap.context(() => {
+      gsap.from(drawer, {
+        y: -12,
+        opacity: 0,
+        duration: 0.28,
+        ease: 'power2.out',
+        clearProps: 'transform,opacity',
+      });
+      gsap.from(drawer.querySelectorAll('.gh-mob-item'), {
+        y: 10,
+        opacity: 0,
+        duration: 0.25,
+        stagger: 0.04,
+        delay: 0.04,
+        ease: 'power2.out',
+        clearProps: 'transform,opacity',
+      });
+    }, drawer);
+
+    return () => ctx.revert();
+  }, [mobileOpen]);
+
+  const isNavActive = (link) => {
+    if (link.hash) {
+      return isLanding && location.hash === `#${link.hash}`;
+    }
+    return link.matchPrefix ? location.pathname.startsWith(link.matchPrefix) : false;
   };
 
   const handleNavClick = (e, link) => {
     setMobileOpen(false);
+    setRolesOpen(false);
     if (link.hash && isLanding) {
       e.preventDefault();
       const target = document.getElementById(link.hash);
       if (target) {
         if (window.__ghLenis) {
-          window.__ghLenis.scrollTo(target, { offset: -64 });
+          window.__ghLenis.scrollTo(target, { offset: -72 });
         } else {
           target.scrollIntoView({ behavior: 'smooth' });
         }
@@ -73,158 +171,201 @@ export default function Navbar() {
     }
   };
 
-  const overDarkHero = isLanding && !scrolled;
+  const handleRoleSelect = (opt) => {
+    setRole(opt.role);
+    setRolesOpen(false);
+    setMobileOpen(false);
+    navigate(opt.to);
+  };
+
+  const activeRoleOption = ROLE_OPTIONS.find(
+    (opt) => location.pathname.startsWith(opt.matchPrefix) || currentRole === opt.role
+  );
 
   return (
     <header
-      className={
-        isLanding
-          ? `fixed left-0 right-0 top-0 z-40 transition-all duration-300 ${
-              overDarkHero
-                ? 'border-b border-white/10 bg-[#0E0F12]/40 text-[#F6F1EA] backdrop-blur-sm'
-                : 'border-b border-[#0E0F12]/10 bg-[#F6F1EA]/95 text-[#0E0F12] shadow-sm backdrop-blur-md'
-            }`
-          : 'sticky top-0 z-30 border-b border-[#0E0F12]/10 bg-[#F6F1EA]/95 text-[#0E0F12] backdrop-blur-md'
-      }
+      className={`sticky top-0 z-40 border-b transition-[background-color,border-color,height] duration-300 ease-out ${
+        scrolled
+          ? 'h-[72px] border-[#DDD5CA] bg-[#F6F1EA]/95 backdrop-blur-sm'
+          : 'h-[78px] border-[#DDD5CA]/60 bg-[#F6F1EA]'
+      } text-[#171717]`}
     >
-      <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 py-3.5">
-        <div className="flex items-center gap-3">
-          <Link
-            to="/"
-            className={`inline-flex items-center gap-2.5 font-display text-lg font-bold tracking-tight ${
-              overDarkHero ? 'text-[#F6F1EA]' : 'text-[#0E0F12]'
-            }`}
-          >
-            <BrandMark />
-            <span>Golden Hour</span>
-          </Link>
-          <SimulatedBadge
-            className={
-              overDarkHero
-                ? 'hidden border-white/20 bg-white/10 text-[#F6F1EA] sm:inline-flex'
-                : 'hidden sm:inline-flex'
-            }
-          />
-        </div>
-
-        {/* Desktop nav */}
-        <nav
-          className={`hidden items-center gap-7 text-sm font-medium md:flex ${
-            overDarkHero ? 'text-[#F6F1EA]/85' : 'text-[#0E0F12]/75'
-          }`}
+      <div className="mx-auto flex h-full max-w-[1400px] items-center justify-between gap-6 px-6 lg:px-10">
+        {/* LEFT — Single-line Golden Hour logo */}
+        <Link
+          to="/"
+          className="inline-flex shrink-0 items-center gap-2.5 whitespace-nowrap font-display text-[17px] font-bold tracking-[-0.02em] text-[#171717]"
         >
-          {NAV_LINKS.map((link) => (
-            <Link
-              key={link.label}
-              to={link.to}
-              onClick={(e) => handleNavClick(e, link)}
-              className={`transition ${
-                overDarkHero ? 'hover:text-[#E8590C]' : 'hover:text-[#E8590C]'
-              }`}
-            >
-              {link.label}
-            </Link>
-          ))}
+          <BrandMark />
+          <span>Golden Hour</span>
+        </Link>
+
+        {/* CENTRE — Main 4 navigation links on one line */}
+        <nav aria-label="Primary navigation" className="hidden items-center gap-8 lg:flex">
+          {NAV_LINKS.map((link) => {
+            const active = isNavActive(link);
+            return (
+              <Link
+                key={link.label}
+                to={link.to}
+                onClick={(e) => handleNavClick(e, link)}
+                className={`group relative whitespace-nowrap py-1 text-[14px] font-medium transition-colors ${
+                  active ? 'text-[#171717]' : 'text-[#65615B] hover:text-[#171717]'
+                }`}
+              >
+                <span>{link.label}</span>
+                <span
+                  className={`absolute inset-x-0 -bottom-0.5 h-[2px] origin-left bg-[#E8590C] transition-transform duration-300 ease-out ${
+                    active ? 'scale-x-100' : 'scale-x-0 group-hover:scale-x-100'
+                  }`}
+                />
+              </Link>
+            );
+          })}
         </nav>
 
-        <div className="flex items-center gap-2">
-          {!isLanding && (
-            <div className="hidden flex-wrap items-center gap-1.5 lg:flex">
-              {ROLE_SWITCHES.map((item) => {
-                const active =
-                  location.pathname === item.to ||
-                  (item.role === 'crew' && location.pathname.startsWith('/crew')) ||
-                  (item.role === 'family' && location.pathname.startsWith('/family'));
-                return (
-                  <button
-                    key={item.label}
-                    type="button"
-                    onClick={() => handleSwitch(item)}
-                    className={`rounded-lg px-2.5 py-1.5 text-xs font-medium transition ${
-                      active
-                        ? 'bg-[#0E0F12] text-[#F6F1EA]'
-                        : 'bg-[#EAE5DE] text-[#0E0F12]/80 hover:bg-[#0E0F12]/10'
-                    }`}
-                  >
-                    {item.label}
-                  </button>
-                );
-              })}
+        {/* RIGHT — Explore Roles dropdown (omitted on /login), Simulated Data indicator, Sign in */}
+        <div className="hidden shrink-0 items-center gap-5 lg:flex">
+          {!isLogin && (
+            <div ref={dropdownRef} className="relative">
+              <button
+                type="button"
+                aria-haspopup="menu"
+                aria-expanded={rolesOpen}
+                onClick={() => setRolesOpen((prev) => !prev)}
+                className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg border border-[#DDD5CA] bg-[#FFFCF7] px-3 py-1.5 text-xs font-medium text-[#171717] transition hover:bg-[#EAE4DA]"
+              >
+                <span>{activeRoleOption ? activeRoleOption.label : 'Explore Roles'}</span>
+                <ChevronDown
+                  className={`h-3.5 w-3.5 text-[#E8590C] transition-transform duration-200 ${
+                    rolesOpen ? 'rotate-180' : ''
+                  }`}
+                />
+              </button>
+
+              {rolesOpen && (
+                <div
+                  role="menu"
+                  aria-label="Explore Roles"
+                  className="absolute right-0 mt-2.5 w-60 overflow-hidden rounded-xl border border-[#DDD5CA] bg-[#FFFCF7] p-1.5 text-[#171717] shadow-[0_14px_34px_rgba(23,23,23,0.08)]"
+                >
+                  {ROLE_OPTIONS.map((opt) => {
+                    const Icon = opt.Icon;
+                    const active = location.pathname.startsWith(opt.matchPrefix);
+                    return (
+                      <button
+                        key={opt.role}
+                        type="button"
+                        role="menuitem"
+                        onClick={() => handleRoleSelect(opt)}
+                        className={`flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-xs font-medium transition ${
+                          active
+                            ? 'bg-[#EAE4DA] font-semibold text-[#171717]'
+                            : 'text-[#65615B] hover:bg-[#EAE4DA]/60 hover:text-[#171717]'
+                        }`}
+                      >
+                        <Icon className="h-3.5 w-3.5 shrink-0 text-[#E8590C]" />
+                        <span className="whitespace-nowrap">{opt.label}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
             </div>
           )}
 
+          {/* Restrained single-line Simulated Data indicator */}
+          <span className="inline-flex items-center gap-1.5 whitespace-nowrap text-xs font-medium text-[#65615B]">
+            <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#E8590C]" />
+            <span>Simulated Data</span>
+          </span>
+
+          {/* Compact ink-black Sign in CTA */}
           <Link
             to="/login"
-            className={`hidden rounded-full px-4 py-1.5 text-xs font-semibold transition md:inline-flex ${
-              overDarkHero
-                ? 'bg-[#F6F1EA] text-[#0E0F12] hover:bg-white'
-                : 'bg-[#0E0F12] text-[#F6F1EA] hover:bg-[#191A1D]'
-            }`}
+            className="inline-flex items-center justify-center whitespace-nowrap rounded-lg bg-[#171717] px-4 py-2 text-xs font-semibold text-[#FFFCF7] transition hover:bg-[#292825]"
           >
             Sign in
           </Link>
-
-          <button
-            type="button"
-            onClick={() => setMobileOpen((prev) => !prev)}
-            aria-label={mobileOpen ? 'Close menu' : 'Open menu'}
-            aria-expanded={mobileOpen}
-            className={`inline-flex h-9 w-9 items-center justify-center rounded-full border md:hidden ${
-              overDarkHero
-                ? 'border-white/25 text-[#F6F1EA]'
-                : 'border-[#0E0F12]/15 text-[#0E0F12]'
-            }`}
-          >
-            {mobileOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
-          </button>
         </div>
+
+        {/* MOBILE TOGGLE */}
+        <button
+          type="button"
+          onClick={() => setMobileOpen((prev) => !prev)}
+          aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
+          aria-expanded={mobileOpen}
+          className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[#DDD5CA] bg-[#FFFCF7] text-[#171717] transition hover:bg-[#EAE4DA] lg:hidden"
+        >
+          {mobileOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
+        </button>
       </div>
 
-      {/* Dedicated mobile navigation drawer */}
+      {/* MOBILE MENU */}
       {mobileOpen && (
-        <div className="border-t border-[#0E0F12]/10 bg-[#F6F1EA] px-5 py-5 text-[#0E0F12] md:hidden">
-          <div className="space-y-4">
-            <SimulatedBadge />
-            <div className="flex flex-col space-y-2.5">
+        <div
+          ref={mobileDrawerRef}
+          className={`fixed inset-x-0 bottom-0 z-50 overflow-y-auto border-t border-[#DDD5CA] bg-[#F6F1EA] px-6 py-7 text-[#171717] lg:hidden ${
+            scrolled ? 'top-[72px]' : 'top-[78px]'
+          }`}
+        >
+          <div className="mx-auto flex max-w-md flex-col space-y-6">
+            <div className="gh-mob-item inline-flex items-center gap-2 text-xs font-medium text-[#65615B]">
+              <span className="h-1.5 w-1.5 rounded-full bg-[#E8590C]" />
+              <span>Simulated Data</span>
+            </div>
+
+            <nav aria-label="Mobile primary navigation" className="flex flex-col space-y-3">
               {NAV_LINKS.map((link) => (
                 <Link
                   key={link.label}
                   to={link.to}
                   onClick={(e) => handleNavClick(e, link)}
-                  className="py-1 font-display text-base font-semibold text-[#0E0F12] hover:text-[#E8590C]"
+                  className="gh-mob-item border-b border-[#DDD5CA] pb-3 font-display text-xl font-bold text-[#171717] transition hover:text-[#E8590C]"
                 >
                   {link.label}
                 </Link>
               ))}
-            </div>
+            </nav>
 
-            {!isLanding && (
-              <div className="border-t border-[#0E0F12]/10 pt-3">
-                <p className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-[#8A8D93]">
-                  Switch role
+            {!isLogin && (
+              <div className="gh-mob-item space-y-3">
+                <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[#858078]">
+                  Explore Roles
                 </p>
-                <div className="flex flex-wrap gap-2">
-                  {ROLE_SWITCHES.map((item) => (
-                    <button
-                      key={item.label}
-                      type="button"
-                      onClick={() => handleSwitch(item)}
-                      className="rounded-full bg-[#EAE5DE] px-3 py-1.5 text-xs font-medium text-[#0E0F12]"
-                    >
-                      {item.label}
-                    </button>
-                  ))}
+                <div className="grid gap-2">
+                  {ROLE_OPTIONS.map((opt) => {
+                    const Icon = opt.Icon;
+                    const active = location.pathname.startsWith(opt.matchPrefix);
+                    return (
+                      <button
+                        key={opt.role}
+                        type="button"
+                        onClick={() => handleRoleSelect(opt)}
+                        className={`flex items-center gap-3 rounded-xl border px-4 py-3 text-left text-sm font-medium transition ${
+                          active
+                            ? 'border-[#E8590C] bg-[#FFFCF7] text-[#171717]'
+                            : 'border-[#DDD5CA] bg-[#EAE4DA]/70 text-[#65615B]'
+                        }`}
+                      >
+                        <Icon className="h-4 w-4 shrink-0 text-[#E8590C]" />
+                        <span>{opt.label}</span>
+                      </button>
+                    );
+                  })}
                 </div>
               </div>
             )}
 
-            <Link
-              to="/login"
-              onClick={() => setMobileOpen(false)}
-              className="block w-full rounded-full bg-[#0E0F12] py-2.5 text-center text-xs font-semibold text-[#F6F1EA]"
-            >
-              Sign in / Role Picker
-            </Link>
+            <div className="gh-mob-item pt-2">
+              <Link
+                to="/login"
+                onClick={() => setMobileOpen(false)}
+                className="block w-full rounded-lg bg-[#171717] py-3.5 text-center text-sm font-semibold text-[#FFFCF7] transition hover:bg-[#292825]"
+              >
+                Sign In
+              </Link>
+            </div>
           </div>
         </div>
       )}

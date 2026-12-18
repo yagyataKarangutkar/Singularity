@@ -19,14 +19,14 @@ export default function Handover() {
 
   if (!emergency) {
     return (
-      <div className="rounded-xl2 bg-white p-8 text-center shadow-card">
-        <h1 className="font-display text-xl font-bold text-navy">No active case to hand over</h1>
-        <p className="mt-2 text-sm text-navy/70">
+      <div className="rounded-2xl border border-[#DDD5CA] bg-[#FFFCF7] p-8 text-center shadow-[0_6px_20px_rgba(23,23,23,0.04)]">
+        <h1 className="font-display text-xl font-bold text-[#171717]">No active case to hand over</h1>
+        <p className="mt-2 text-sm text-[#65615B]">
           Start a new emergency first to run through routing and handover.
         </p>
         <Link
           to="/crew/new-emergency"
-          className="mt-4 inline-block rounded-xl bg-teal px-5 py-2.5 text-sm font-semibold text-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal"
+          className="mt-4 inline-block rounded-xl bg-[#E8590C] px-5 py-2.5 text-sm font-semibold text-[#FFFCF7] transition hover:bg-[#C94C0B] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E8590C]"
         >
           Go to New Emergency
         </Link>
@@ -58,51 +58,48 @@ export default function Handover() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="font-display text-2xl font-bold text-navy">
-          <span className="relative inline-block">
-            <span className="absolute -left-1.5 top-1 h-2.5 w-2.5 rounded-full bg-alert/30" />
-            <span className="relative">Patient</span>
-          </span>{' '}
-          Handover
-        </h1>
-        <p className="mt-1 text-sm text-navy/70">
+        <span className="text-xs font-semibold uppercase tracking-[0.14em] text-[#E8590C]">
+          Arrival Outcome
+        </span>
+        <h1 className="mt-1 font-display text-2xl font-bold text-[#171717]">Patient Handover</h1>
+        <p className="mt-1 text-sm text-[#65615B]">
           Record the arrival outcome so readiness priors update for future crews.
         </p>
       </div>
 
       {/* Case summary */}
-      <section className="rounded-xl2 bg-white p-6 shadow-card space-y-4">
-        <h2 className="font-display text-lg font-semibold text-navy">Case summary</h2>
+      <section className="space-y-4 rounded-2xl border border-[#DDD5CA] bg-[#FFFCF7] p-6 shadow-[0_6px_20px_rgba(23,23,23,0.04)]">
+        <h2 className="font-display text-lg font-semibold text-[#171717]">Case summary</h2>
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <div className="rounded-xl bg-soft p-3.5">
-            <p className="text-xs font-medium text-navy/60">Condition</p>
-            <p className="mt-1 font-display text-sm font-bold text-navy">
+          <div className="rounded-xl bg-[#EAE4DA]/60 p-3.5">
+            <p className="text-xs font-medium text-[#65615B]">Condition</p>
+            <p className="mt-1 font-display text-sm font-bold text-[#171717]">
               {conditionCode.replace('_', ' ')}
               {emergency.unstable ? ' (Unstable)' : ''}
             </p>
           </div>
-          <div className="rounded-xl bg-soft p-3.5">
-            <p className="text-xs font-medium text-navy/60">Final destination</p>
-            <p className="mt-1 font-display text-sm font-bold text-navy">
+          <div className="rounded-xl bg-[#EAE4DA]/60 p-3.5">
+            <p className="text-xs font-medium text-[#65615B]">Final destination</p>
+            <p className="mt-1 font-display text-sm font-bold text-[#171717]">
               {finalHosp?.name || 'None'}
             </p>
           </div>
-          <div className="rounded-xl bg-soft p-3.5">
-            <p className="text-xs font-medium text-navy/60">Plan B backup</p>
-            <p className="mt-1 font-display text-sm font-bold text-navy">
+          <div className="rounded-xl bg-[#EAE4DA]/60 p-3.5">
+            <p className="text-xs font-medium text-[#65615B]">Plan B backup</p>
+            <p className="mt-1 font-display text-sm font-bold text-[#171717]">
               {backupHosp?.name || 'N/A'}
             </p>
           </div>
-          <div className="rounded-xl bg-soft p-3.5">
-            <p className="text-xs font-medium text-navy/60">Refusals / Overrides</p>
-            <p className="mt-1 font-display text-sm font-bold text-navy">
+          <div className="rounded-xl bg-[#EAE4DA]/60 p-3.5">
+            <p className="text-xs font-medium text-[#65615B]">Refusals / Overrides</p>
+            <p className="mt-1 font-display text-sm font-bold text-[#171717]">
               {refusalCount} refusal(s) · {overrideLog.length} override(s)
             </p>
           </div>
         </div>
 
         {(outcomeLog.length > 0 || overrideLog.length > 0) && (
-          <div className="border-t border-navy/10 pt-3 text-xs text-navy/70 space-y-1">
+          <div className="space-y-1 border-t border-[#DDD5CA] pt-3 text-xs text-[#65615B]">
             {overrideLog.map((entry, idx) => (
               <p key={`ov-${idx}`}>
                 Override: {entry.fromId} → {entry.toId} ({entry.reasonCode})
@@ -119,14 +116,14 @@ export default function Handover() {
       </section>
 
       {/* Outcome buttons */}
-      <section className="rounded-xl2 bg-white p-6 shadow-card space-y-4">
-        <h2 className="font-display text-lg font-semibold text-navy">Log arrival outcome</h2>
+      <section className="space-y-4 rounded-2xl border border-[#DDD5CA] bg-[#FFFCF7] p-6 shadow-[0_6px_20px_rgba(23,23,23,0.04)]">
+        <h2 className="font-display text-lg font-semibold text-[#171717]">Log arrival outcome</h2>
         <div className="grid gap-3 sm:grid-cols-3">
           <button
             type="button"
             disabled={handoverSubmitted}
             onClick={() => handleLog('accepted')}
-            className="inline-flex items-center justify-center gap-2 rounded-xl bg-teal px-4 py-3 text-sm font-semibold text-navy shadow-sm transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal"
+            className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#E8590C] px-4 py-3 text-sm font-semibold text-[#FFFCF7] shadow-sm transition hover:bg-[#C94C0B] disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E8590C]/40"
           >
             <CheckCircle2 className="h-4 w-4" />
             Accepted on arrival
@@ -136,9 +133,9 @@ export default function Handover() {
             type="button"
             disabled={handoverSubmitted}
             onClick={() => handleLog('late')}
-            className="inline-flex items-center justify-center gap-2 rounded-xl border border-navy/15 bg-soft px-4 py-3 text-sm font-semibold text-navy transition hover:bg-brand/10 disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+            className="inline-flex items-center justify-center gap-2 rounded-xl border border-[#DDD5CA] bg-[#FFFCF7] px-4 py-3 text-sm font-semibold text-[#171717] transition hover:bg-[#EAE4DA] disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C18A45]"
           >
-            <Clock className="h-4 w-4 text-brand" />
+            <Clock className="h-4 w-4 text-[#C18A45]" />
             Accepted late
           </button>
 
@@ -146,7 +143,7 @@ export default function Handover() {
             type="button"
             disabled={handoverSubmitted}
             onClick={() => handleLog('refused')}
-            className="inline-flex items-center justify-center gap-2 rounded-xl bg-alert px-4 py-3 text-sm font-semibold text-white shadow-sm transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-alert"
+            className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#B75B50] px-4 py-3 text-sm font-semibold text-[#FFFCF7] shadow-sm transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B75B50]"
           >
             <ShieldAlert className="h-4 w-4" />
             Refused
@@ -154,17 +151,17 @@ export default function Handover() {
         </div>
 
         {handoverSubmitted && latestHandoverEntry && (
-          <div className="rounded-xl border border-ok/30 bg-ok/5 p-4 text-sm text-navy">
-            <p className="font-display font-semibold text-ok">
+          <div className="rounded-xl border border-[#71836A]/40 bg-[#71836A]/10 p-4 text-sm text-[#171717]">
+            <p className="font-display font-semibold text-[#71836A]">
               Outcome logged — simulated learning updated readiness prior in store
             </p>
-            <p className="mt-1 text-xs text-navy/75">
+            <p className="mt-1 text-xs text-[#65615B]">
               {finalHosp?.name} ({conditionCode}) prior:{' '}
-              <span className="font-semibold">
+              <span className="font-semibold text-[#171717]">
                 {Math.round(latestHandoverEntry.beforePrior * 100)}%
               </span>{' '}
               →{' '}
-              <span className="font-semibold">
+              <span className="font-semibold text-[#171717]">
                 {Math.round(latestHandoverEntry.afterPrior * 100)}%
               </span>{' '}
               (effective readiness now {Math.round(currentP * 100)}%, rules-based prototype update)
@@ -177,7 +174,7 @@ export default function Handover() {
         <button
           type="button"
           onClick={handleReset}
-          className="inline-flex items-center gap-2 rounded-xl border border-navy/20 bg-white px-5 py-2.5 text-sm font-semibold text-navy shadow-card transition hover:bg-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+          className="inline-flex items-center gap-2 rounded-xl border border-[#DDD5CA] bg-[#FFFCF7] px-5 py-2.5 text-sm font-semibold text-[#171717] shadow-[0_4px_12px_rgba(23,23,23,0.03)] transition hover:bg-[#EAE4DA] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E8590C]"
         >
           <RotateCcw className="h-4 w-4" />
           Start new demo

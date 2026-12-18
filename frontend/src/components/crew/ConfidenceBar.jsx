@@ -4,10 +4,10 @@ export default function ConfidenceBar({ confidence = 0, state = 'unconfirmed', a
   const isUnconfirmed = state === 'unconfirmed';
 
   const barColor = isStale
-    ? 'bg-stale'
+    ? 'bg-[#C18A45]'
     : isUnconfirmed
-      ? 'bg-navy/20'
-      : 'bg-brand';
+      ? 'bg-[#858078]/45'
+      : 'bg-[#E8590C]';
 
   const ageLabel =
     ageMin === null || ageMin === undefined
@@ -17,23 +17,23 @@ export default function ConfidenceBar({ confidence = 0, state = 'unconfirmed', a
   return (
     <div className="space-y-1.5">
       <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-        <span className="text-navy/70">{ageLabel}</span>
+        <span className="text-[#65615B]">{ageLabel}</span>
         <div className="flex items-center gap-1.5">
           {isStale && (
-            <span className="rounded-full bg-stale/15 px-2 py-0.5 font-medium text-stale">
+            <span className="rounded-full bg-[#C18A45]/15 px-2 py-0.5 font-medium text-[#C18A45]">
               outdated
             </span>
           )}
           {isUnconfirmed && (
-            <span className="rounded-full bg-navy/10 px-2 py-0.5 font-medium text-navy/60">
+            <span className="rounded-full bg-[#EAE4DA] px-2 py-0.5 font-medium text-[#65615B]">
               unconfirmed
             </span>
           )}
-          <span className="font-medium text-navy/80">{pct}% confidence</span>
+          <span className="font-medium text-[#171717]">{pct}% confidence</span>
         </div>
       </div>
 
-      <div className="h-2 w-full overflow-hidden rounded-full bg-soft">
+      <div className="h-2 w-full overflow-hidden rounded-full bg-[#EAE4DA]">
         <div
           className={`h-full rounded-full transition-all duration-300 ${barColor}`}
           style={{ width: `${pct}%` }}

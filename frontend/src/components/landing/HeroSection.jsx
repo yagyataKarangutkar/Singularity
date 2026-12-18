@@ -1,11 +1,12 @@
-import { useState } from 'react';
+import { lazy, Suspense, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ArrowRight, MapPin, SlidersHorizontal, X } from 'lucide-react';
 import { useStore } from '../../store/index.js';
 import { buildCustomEmergency } from '../../utils/emergencyBuilder.js';
 import SplitText from '../reactbits/SplitText.jsx';
 import MagneticButton from '../reactbits/MagneticButton.jsx';
-import AmbulanceHeroScene from './AmbulanceHeroScene.jsx';
+
+const LazyAmbulanceHeroScene = lazy(() => import('./AmbulanceHeroScene.jsx'));
 
 export default function HeroSection({ scrollProgressRef }) {
   const navigate = useNavigate();
@@ -21,7 +22,7 @@ export default function HeroSection({ scrollProgressRef }) {
     const el = document.getElementById('how-it-works');
     if (!el) return;
     if (window.__ghLenis) {
-      window.__ghLenis.scrollTo(el, { offset: -64 });
+      window.__ghLenis.scrollTo(el, { offset: -72 });
     } else {
       el.scrollIntoView({ behavior: 'smooth' });
     }
@@ -46,13 +47,21 @@ export default function HeroSection({ scrollProgressRef }) {
   };
 
   return (
-    <section className="gh-hero-section relative flex min-h-[94svh] w-full items-center overflow-hidden bg-[#0E0F12] pt-20 text-[#F6F1EA] lg:min-h-[100svh]">
-      {/* Colour-matched 3D dusk ambulance arrival scene (with heroPhoto WebGL fallback) */}
-      <AmbulanceHeroScene scrollProgressRef={scrollProgressRef} />
+    <section className="gh-hero-section relative flex min-h-[calc(100svh-78px)] w-full items-center overflow-hidden bg-[#F6F1EA] text-[#171717]">
+      {/* Seamless full-viewport warm-ivory daylight 3D ambulance arrival animation */}
+      <Suspense fallback={<div className="absolute inset-0 bg-[#F6F1EA]" aria-hidden="true" />}>
+        <LazyAmbulanceHeroScene scrollProgressRef={scrollProgressRef} />
+      </Suspense>
 
-      <div className="relative z-10 mx-auto w-full max-w-6xl px-5 py-16">
-        <div className="max-w-2xl space-y-6">
-          <h1 className="font-display text-[clamp(44px,6.4vw,86px)] font-bold uppercase leading-[0.96] tracking-[-0.03em] text-[#F6F1EA]">
+      <div className="relative z-10 mx-auto w-full max-w-[1400px] px-6 py-14 lg:px-10 lg:py-20">
+        <div className="max-w-xl space-y-6">
+          <div className="gh-hero-fade inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-[#65615B]">
+            <span className="h-2 w-2 rounded-full bg-[#E8590C]" />
+            <MapPin className="h-3.5 w-3.5 text-[#E8590C]" />
+            <span>Mumbai, India · Emergency Response Prototype</span>
+          </div>
+
+          <h1 className="font-display text-[clamp(44px,5.6vw,82px)] font-bold uppercase leading-[0.95] tracking-[-0.03em] text-[#171717]">
             <SplitText
               text={'WHEN EVERY\nSECOND COUNTS.'}
               highlightWord="SECOND"
@@ -61,27 +70,27 @@ export default function HeroSection({ scrollProgressRef }) {
             />
           </h1>
 
-          <p className="gh-hero-fade max-w-md text-lg leading-relaxed text-[#EAE5DE]/90 sm:text-xl">
+          <p className="gh-hero-fade max-w-md text-lg leading-relaxed text-[#65615B] sm:text-xl">
             Real-time ambulance routing.
             <br />
             Smarter decisions. Safer lives.
           </p>
 
-          {/* Primary actions */}
-          <div className="gh-hero-fade flex flex-wrap items-center gap-3 pt-2">
+          {/* Balanced CTA hierarchy on light ivory canvas */}
+          <div className="gh-hero-fade flex flex-wrap items-center gap-3 pt-1">
             <MagneticButton
               type="button"
               onClick={() => navigate('/simulation')}
-              className="inline-flex items-center gap-2 rounded-full bg-[#F6F1EA] px-6 py-3.5 text-sm font-semibold text-[#0E0F12] hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E8590C]"
+              className="inline-flex items-center gap-2 rounded-full bg-[#E8590C] px-6 py-3.5 text-sm font-semibold text-[#FFFCF7] shadow-[0_8px_20px_rgba(232,89,12,0.18)] transition hover:bg-[#C94C0B] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E8590C]"
             >
               <span>Explore Simulation</span>
-              <ArrowRight className="h-4 w-4 text-[#E8590C]" />
+              <ArrowRight className="h-4 w-4" />
             </MagneticButton>
 
             <button
               type="button"
               onClick={scrollToHowItWorks}
-              className="inline-flex items-center gap-2 rounded-full border border-[#F6F1EA]/30 px-6 py-3.5 text-sm font-semibold text-[#F6F1EA] transition hover:border-[#F6F1EA] hover:bg-white/10"
+              className="inline-flex items-center gap-2 rounded-full border border-[#DDD5CA] bg-[#FFFCF7]/95 px-6 py-3.5 text-sm font-semibold text-[#171717] transition hover:bg-[#EAE4DA]"
             >
               Discover How It Works
             </button>
@@ -89,18 +98,18 @@ export default function HeroSection({ scrollProgressRef }) {
             <button
               type="button"
               onClick={() => setFormOpen((prev) => !prev)}
-              className="inline-flex items-center gap-1.5 rounded-full border border-[#E8590C]/60 bg-[#E8590C]/15 px-4 py-3 text-xs font-semibold text-[#F6F1EA] transition hover:bg-[#E8590C]"
+              className="inline-flex items-center gap-1.5 rounded-full border border-[#DDD5CA] bg-[#FFFCF7]/90 px-4 py-3 text-xs font-semibold text-[#65615B] transition hover:border-[#171717]/40 hover:bg-[#EAE4DA]/70 hover:text-[#171717]"
             >
-              <SlidersHorizontal className="h-3.5 w-3.5" />
+              <SlidersHorizontal className="h-3.5 w-3.5 text-[#E8590C]" />
               {formOpen ? 'Hide routing form' : 'Test live route'}
             </button>
           </div>
 
-          {/* Expandable live emergency input wired to buildCustomEmergency */}
+          {/* Expandable live dispatch input wired to buildCustomEmergency */}
           {formOpen && (
             <form
               onSubmit={handleSubmit}
-              className="max-w-lg rounded-2xl border border-white/15 bg-[#191A1D]/95 p-4 text-[#F6F1EA] shadow-2xl space-y-3"
+              className="max-w-lg space-y-3 rounded-2xl border border-[#DDD5CA] bg-[#FFFCF7] p-4 text-[#171717] shadow-[0_14px_34px_rgba(23,23,23,0.08)]"
             >
               <div className="flex items-center justify-between">
                 <span className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[#E8590C]">
@@ -113,7 +122,7 @@ export default function HeroSection({ scrollProgressRef }) {
                     setFormError(null);
                   }}
                   aria-label="Close emergency form"
-                  className="rounded-md p-1 text-[#8A8D93] hover:text-white"
+                  className="rounded-md p-1 text-[#858078] hover:text-[#171717]"
                 >
                   <X className="h-3.5 w-3.5" />
                 </button>
@@ -124,7 +133,7 @@ export default function HeroSection({ scrollProgressRef }) {
                   value={condition}
                   onChange={(e) => setCondition(e.target.value)}
                   aria-label="Condition"
-                  className="rounded-xl border border-white/15 bg-[#0E0F12] px-3 py-2.5 text-xs font-medium text-[#F6F1EA] focus:border-[#E8590C] focus:outline-none sm:col-span-5"
+                  className="rounded-xl border border-[#DDD5CA] bg-[#F6F1EA] px-3 py-2.5 text-xs font-medium text-[#171717] focus:border-[#E8590C] focus:bg-[#FFFCF7] focus:outline-none sm:col-span-5"
                 >
                   <option value="STEMI">Suspected STEMI</option>
                   <option value="STROKE">Acute Stroke</option>
@@ -136,7 +145,7 @@ export default function HeroSection({ scrollProgressRef }) {
                   onChange={(e) => setLocation(e.target.value)}
                   aria-label="Location"
                   placeholder="Kurla (W), BKC, Dadar..."
-                  className="rounded-xl border border-white/15 bg-[#0E0F12] px-3 py-2.5 text-xs text-[#F6F1EA] placeholder:text-[#8A8D93] focus:border-[#E8590C] focus:outline-none sm:col-span-4"
+                  className="rounded-xl border border-[#DDD5CA] bg-[#F6F1EA] px-3 py-2.5 text-xs text-[#171717] placeholder:text-[#858078] focus:border-[#E8590C] focus:bg-[#FFFCF7] focus:outline-none sm:col-span-4"
                 />
                 <input
                   type="text"
@@ -144,23 +153,23 @@ export default function HeroSection({ scrollProgressRef }) {
                   onChange={(e) => setTimeOfDay(e.target.value)}
                   aria-label="Time of day"
                   placeholder="19:00"
-                  className="rounded-xl border border-white/15 bg-[#0E0F12] px-3 py-2.5 text-xs text-[#F6F1EA] placeholder:text-[#8A8D93] focus:border-[#E8590C] focus:outline-none sm:col-span-3"
+                  className="rounded-xl border border-[#DDD5CA] bg-[#F6F1EA] px-3 py-2.5 text-xs text-[#171717] placeholder:text-[#858078] focus:border-[#E8590C] focus:bg-[#FFFCF7] focus:outline-none sm:col-span-3"
                 />
               </div>
 
               {formError && (
-                <p role="alert" className="text-xs font-medium text-[#E8590C]">
+                <p role="alert" className="text-xs font-medium text-[#B75B50]">
                   {formError}
                 </p>
               )}
 
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="text-[11px] text-[#8A8D93]">
+                <span className="text-[11px] text-[#858078]">
                   Mumbai zones: Kurla (W), BKC, Sion Circle, Dadar
                 </span>
                 <button
                   type="submit"
-                  className="inline-flex items-center gap-1.5 rounded-full bg-[#E8590C] px-4 py-2 text-xs font-semibold text-white transition hover:opacity-90"
+                  className="inline-flex items-center gap-1.5 rounded-full bg-[#E8590C] px-4 py-2 text-xs font-semibold text-[#FFFCF7] transition hover:bg-[#C94C0B]"
                 >
                   Find hospital
                   <ArrowRight className="h-3.5 w-3.5" />
@@ -168,13 +177,15 @@ export default function HeroSection({ scrollProgressRef }) {
               </div>
             </form>
           )}
-
-          <div className="gh-hero-fade flex items-center gap-2 pt-4 text-xs font-medium text-[#EAE5DE]/80">
-            <span className="inline-flex h-2 w-2 rounded-full bg-[#E8590C]" />
-            <MapPin className="h-3.5 w-3.5 text-[#E8590C]" />
-            <span>Mumbai, India · Emergency Response Prototype</span>
-          </div>
         </div>
+      </div>
+
+      {/* Restrained bottom-right simulated indicator over light 3D scene */}
+      <div className="pointer-events-none absolute bottom-5 right-6 z-10 hidden sm:block lg:right-10">
+        <span className="inline-flex items-center gap-2 rounded-full border border-[#DDD5CA] bg-[#FFFCF7]/95 px-3.5 py-1.5 text-[11px] font-semibold text-[#171717] shadow-sm">
+          <span className="h-1.5 w-1.5 rounded-full bg-[#E8590C]" />
+          Simulated 3D Scene · Plan B pre-computed
+        </span>
       </div>
     </section>
   );

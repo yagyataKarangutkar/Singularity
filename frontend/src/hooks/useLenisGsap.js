@@ -33,7 +33,16 @@ export function useLenisGsap(rootRef, heroScrollRef) {
     gsap.ticker.add(rafCallback);
     gsap.ticker.lagSmoothing(0);
 
+    const handleLoadRefresh = () => {
+      ScrollTrigger.refresh();
+    };
+    window.addEventListener('load', handleLoadRefresh);
+    document.fonts?.ready?.then(() => {
+      ScrollTrigger.refresh();
+    });
+
     return () => {
+      window.removeEventListener('load', handleLoadRefresh);
       if (window.__ghLenis === lenis) {
         delete window.__ghLenis;
       }
@@ -47,7 +56,7 @@ export function useLenisGsap(rootRef, heroScrollRef) {
       const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
       if (reduced) return;
 
-      // Scroll progress tracker for subtle 3D camera parallax
+      // Scroll progress tracker for subtle 3D light-daylight camera parallax
       ScrollTrigger.create({
         trigger: '.gh-hero-section',
         start: 'top top',
@@ -60,13 +69,13 @@ export function useLenisGsap(rootRef, heroScrollRef) {
         },
       });
 
-      // Hero staggered secondary content
+      // Hero staggered secondary content entrance
       gsap.from('.gh-hero-fade', {
-        y: 20,
+        y: 18,
         opacity: 0,
-        duration: 0.75,
-        stagger: 0.1,
-        delay: 0.25,
+        duration: 0.7,
+        stagger: 0.09,
+        delay: 0.18,
         ease: 'power3.out',
         clearProps: 'transform,opacity',
       });

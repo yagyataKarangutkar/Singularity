@@ -43,7 +43,7 @@ export default function ProblemSection() {
   const saved = (nearest.expectedMinutes - planA.expectedMinutes).toFixed(1);
 
   return (
-    <section className="bg-[#F6F1EA] py-24 text-[#0E0F12] sm:py-32">
+    <section className="border-t border-[#DDD5CA] bg-[#EAE4DA] py-24 text-[#171717] sm:py-32">
       <div className="mx-auto grid max-w-6xl gap-14 px-5 lg:grid-cols-12 lg:items-start">
         {/* Left editorial thesis */}
         <div className="space-y-6 lg:col-span-5">
@@ -51,10 +51,10 @@ export default function ProblemSection() {
             <span className="text-xs font-semibold uppercase tracking-[0.14em] text-[#E8590C]">
               Distance vs Expected Time
             </span>
-            <SimulatedBadge />
+            <SimulatedBadge className="bg-[#FFFCF7]" />
           </div>
 
-          <h2 className="font-display text-[clamp(34px,4vw,54px)] font-bold uppercase leading-[1.0] tracking-[-0.02em] text-[#0E0F12]">
+          <h2 className="font-display text-[clamp(34px,4vw,54px)] font-bold uppercase leading-[1.0] tracking-[-0.02em] text-[#171717]">
             <SplitText
               text={"THE NEAREST HOSPITAL\nISN'T ALWAYS THE\nRIGHT ONE."}
               triggerOnScroll
@@ -62,20 +62,20 @@ export default function ProblemSection() {
             />
           </h2>
 
-          <BlurText className="text-sm leading-relaxed text-[#191A1D]/75">
+          <BlurText className="text-sm leading-relaxed text-[#65615B]">
             &ldquo;A cardiac patient in Govandi is taken to a hospital whose ICU has been shut since February 2025.&rdquo;
           </BlurText>
 
           {shatabdi && (
-            <div className="border-l-2 border-[#E8590C] pl-4 text-xs text-[#8A8D93]">
-              <p className="font-semibold text-[#0E0F12]">{shatabdi.name}</p>
+            <div className="border-l-2 border-[#E8590C] pl-4 text-xs text-[#65615B]">
+              <p className="font-semibold text-[#171717]">{shatabdi.name}</p>
               <p>{shatabdi.realFact} — excluded by capability filtering before ranking.</p>
             </div>
           )}
 
           <Link
             to="/crew/new-emergency"
-            className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#E8590C] hover:underline"
+            className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#E8590C] transition hover:text-[#C94C0B] hover:underline"
           >
             Run live ranking in Crew Flow
             <ArrowRight className="h-3.5 w-3.5" />
@@ -85,25 +85,25 @@ export default function ProblemSection() {
         {/* Right decision-support comparison (live from rankHospitals) */}
         <div className="gh-stagger-group space-y-6 lg:col-span-7">
           {/* #1 Recommended Plan A */}
-          <div className="gh-stagger-item rounded-[20px] border border-[#0E0F12]/15 bg-white p-6 shadow-[0_16px_40px_rgba(14,15,18,0.06)] sm:p-8">
-            <div className="flex flex-wrap items-baseline justify-between gap-4 border-b border-[#0E0F12]/10 pb-5">
+          <div className="gh-stagger-item rounded-[20px] border border-[#DDD5CA] bg-[#FFFCF7] p-6 shadow-[0_12px_32px_rgba(23,23,23,0.05)] sm:p-8">
+            <div className="flex flex-wrap items-baseline justify-between gap-4 border-b border-[#DDD5CA] pb-5">
               <div>
                 <span className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.12em] text-[#E8590C]">
                   <span className="h-2 w-2 rounded-full bg-[#E8590C]" />
                   Rank #{planA.rank} · Plan A Recommended
                 </span>
-                <h3 className="mt-1 font-display text-xl font-bold text-[#0E0F12]">
+                <h3 className="mt-1 font-display text-xl font-bold text-[#171717]">
                   {planA.name}
                 </h3>
-                <p className="text-xs text-[#8A8D93]">
+                <p className="text-xs text-[#65615B]">
                   24×7 Cath Lab · Confirmed {planA.ageMin} min ago
                 </p>
               </div>
 
               <div className="text-right">
-                <p className="font-display text-4xl font-bold tracking-tight text-[#0E0F12] sm:text-5xl">
+                <p className="font-display text-4xl font-bold tracking-tight text-[#171717] sm:text-5xl">
                   <CountUp to={planA.expectedMinutes} decimals={1} />{' '}
-                  <span className="text-base font-medium text-[#8A8D93]">min</span>
+                  <span className="text-base font-medium text-[#858078]">min</span>
                 </p>
                 <p className="text-[11px] font-semibold uppercase tracking-wider text-[#E8590C]">
                   {saved} min faster E[T]
@@ -113,82 +113,82 @@ export default function ProblemSection() {
 
             <div className="mt-5 grid grid-cols-2 gap-4 text-xs sm:grid-cols-4">
               <div>
-                <p className="text-[#8A8D93]">Drive ETA (P80)</p>
-                <p className="mt-0.5 font-display text-base font-bold text-[#0E0F12]">
+                <p className="text-[#858078]">Drive ETA (P80)</p>
+                <p className="mt-0.5 font-display text-base font-bold text-[#171717]">
                   {planA.etaP80} min
                 </p>
-                <p className="text-[11px] text-[#8A8D93]">incl. +{planA.floodDelayMin}m flood</p>
+                <p className="text-[11px] text-[#65615B]">incl. +{planA.floodDelayMin}m flood</p>
               </div>
               <div>
-                <p className="text-[#8A8D93]">Readiness (p)</p>
-                <p className="mt-0.5 font-display text-base font-bold text-[#0E0F12]">
+                <p className="text-[#858078]">Readiness (p)</p>
+                <p className="mt-0.5 font-display text-base font-bold text-[#171717]">
                   <CountUp to={Math.round(planA.p * 100)} suffix="%" />
                 </p>
-                <p className="text-[11px] text-[#8A8D93]">fresh beacon</p>
+                <p className="text-[11px] text-[#71836A]">fresh beacon</p>
               </div>
               <div>
-                <p className="text-[#8A8D93]">Door-to-care</p>
-                <p className="mt-0.5 font-display text-base font-bold text-[#0E0F12]">
+                <p className="text-[#858078]">Door-to-care</p>
+                <p className="mt-0.5 font-display text-base font-bold text-[#171717]">
                   {planA.d} min
                 </p>
               </div>
               <div>
-                <p className="text-[#8A8D93]">Backup (Plan B)</p>
-                <p className="mt-0.5 font-display text-base font-bold text-[#0E0F12]">
+                <p className="text-[#858078]">Backup (Plan B)</p>
+                <p className="mt-0.5 font-display text-base font-bold text-[#171717]">
                   {planB?.area || 'Sion'}
                 </p>
-                <p className="text-[11px] text-[#8A8D93]">cost {planA.backupCost} min</p>
+                <p className="text-[11px] text-[#65615B]">cost {planA.backupCost} min</p>
               </div>
             </div>
           </div>
 
           {/* #2 Nearest (Higher Expected Time) */}
-          <div className="gh-stagger-item rounded-[20px] border border-[#0E0F12]/10 bg-[#EAE5DE]/75 p-6 sm:p-8">
-            <div className="flex flex-wrap items-baseline justify-between gap-4 border-b border-[#0E0F12]/10 pb-5">
+          <div className="gh-stagger-item rounded-[20px] border border-[#DDD5CA] bg-[#F6F1EA] p-6 sm:p-8">
+            <div className="flex flex-wrap items-baseline justify-between gap-4 border-b border-[#DDD5CA] pb-5">
               <div>
-                <span className="text-xs font-bold uppercase tracking-[0.12em] text-[#8A8D93]">
+                <span className="text-xs font-bold uppercase tracking-[0.12em] text-[#858078]">
                   Rank #{nearest.rank} · Nearest by distance
                 </span>
-                <h3 className="mt-1 font-display text-xl font-bold text-[#0E0F12]">
+                <h3 className="mt-1 font-display text-xl font-bold text-[#171717]">
                   {nearest.name}
                 </h3>
-                <p className="text-xs text-[#8A8D93]">
+                <p className="text-xs text-[#65615B]">
                   Cath lab unconfirmed · Falls back to prior probability
                 </p>
               </div>
 
               <div className="text-right">
-                <p className="font-display text-4xl font-bold tracking-tight text-[#191A1D]/70 sm:text-5xl">
+                <p className="font-display text-4xl font-bold tracking-tight text-[#65615B] sm:text-5xl">
                   <CountUp to={nearest.expectedMinutes} decimals={1} />{' '}
-                  <span className="text-base font-medium text-[#8A8D93]">min</span>
+                  <span className="text-base font-medium text-[#858078]">min</span>
                 </p>
-                <p className="text-[11px] text-[#8A8D93]">expected time</p>
+                <p className="text-[11px] text-[#858078]">expected time</p>
               </div>
             </div>
 
             <div className="mt-5 grid grid-cols-2 gap-4 text-xs sm:grid-cols-4">
               <div>
-                <p className="text-[#8A8D93]">Drive ETA (P80)</p>
-                <p className="mt-0.5 font-display text-base font-bold text-[#0E0F12]">
+                <p className="text-[#858078]">Drive ETA (P80)</p>
+                <p className="mt-0.5 font-display text-base font-bold text-[#171717]">
                   {nearest.etaP80} min
                 </p>
               </div>
               <div>
-                <p className="text-[#8A8D93]">Readiness (p)</p>
+                <p className="text-[#858078]">Readiness (p)</p>
                 <p className="mt-0.5 font-display text-base font-bold text-[#E8590C]">
                   {Math.round(nearest.p * 100)}%
                 </p>
-                <p className="text-[11px] text-[#8A8D93]">unconfirmed</p>
+                <p className="text-[11px] text-[#858078]">unconfirmed</p>
               </div>
               <div>
-                <p className="text-[#8A8D93]">Door-to-care</p>
-                <p className="mt-0.5 font-display text-base font-bold text-[#0E0F12]">
+                <p className="text-[#858078]">Door-to-care</p>
+                <p className="mt-0.5 font-display text-base font-bold text-[#171717]">
                   {nearest.d} min
                 </p>
               </div>
               <div>
-                <p className="text-[#8A8D93]">Refusal backup cost</p>
-                <p className="mt-0.5 font-display text-base font-bold text-[#0E0F12]">
+                <p className="text-[#858078]">Refusal backup cost</p>
+                <p className="mt-0.5 font-display text-base font-bold text-[#171717]">
                   {nearest.backupCost} min
                 </p>
               </div>

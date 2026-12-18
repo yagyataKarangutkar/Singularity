@@ -19,42 +19,42 @@ export default function FamilyPage() {
 
   return (
     <div className="mx-auto max-w-xl py-6">
-      <div className="rounded-xl2 bg-white p-6 shadow-card space-y-6 sm:p-8">
+      <div className="space-y-6 rounded-2xl border border-[#DDD5CA] bg-[#FFFCF7] p-6 shadow-[0_6px_20px_rgba(23,23,23,0.04)] sm:p-8">
         <div className="space-y-1">
-          <p className="text-xs font-semibold uppercase tracking-wide text-brand">
+          <p className="text-xs font-semibold uppercase tracking-wide text-[#E8590C]">
             Live family link · {token}
           </p>
-          <h1 className="font-display text-2xl font-bold text-navy">
+          <h1 className="font-display text-2xl font-bold text-[#171717]">
             Ambulance Destination
           </h1>
         </div>
 
         <div className="space-y-4">
-          <div className="flex items-start gap-3 rounded-xl bg-soft p-4">
-            <Building2 className="mt-0.5 h-5 w-5 shrink-0 text-brand" />
+          <div className="flex items-start gap-3 rounded-xl bg-[#EAE4DA]/65 p-4">
+            <Building2 className="mt-0.5 h-5 w-5 shrink-0 text-[#E8590C]" />
             <div>
-              <p className="text-xs font-medium text-navy/60">Destination hospital</p>
-              <p className="font-display text-lg font-bold text-navy">
+              <p className="text-xs font-medium text-[#65615B]">Destination hospital</p>
+              <p className="font-display text-lg font-bold text-[#171717]">
                 {targetHospital?.name}
               </p>
-              <p className="text-xs text-navy/65">{targetHospital?.area}</p>
+              <p className="text-xs text-[#65615B]">{targetHospital?.area}</p>
             </div>
           </div>
 
           <div className="grid gap-4 sm:grid-cols-2">
-            <div className="flex items-start gap-3 rounded-xl bg-soft p-4">
-              <Clock className="mt-0.5 h-5 w-5 shrink-0 text-brand" />
+            <div className="flex items-start gap-3 rounded-xl bg-[#EAE4DA]/65 p-4">
+              <Clock className="mt-0.5 h-5 w-5 shrink-0 text-[#E8590C]" />
               <div>
-                <p className="text-xs font-medium text-navy/60">Estimated arrival</p>
-                <p className="font-display text-lg font-bold text-navy">{etaMin} min</p>
+                <p className="text-xs font-medium text-[#65615B]">Estimated arrival</p>
+                <p className="font-display text-lg font-bold text-[#171717]">{etaMin} min</p>
               </div>
             </div>
 
-            <div className="flex items-start gap-3 rounded-xl bg-soft p-4">
-              <Phone className="mt-0.5 h-5 w-5 shrink-0 text-brand" />
+            <div className="flex items-start gap-3 rounded-xl bg-[#EAE4DA]/65 p-4">
+              <Phone className="mt-0.5 h-5 w-5 shrink-0 text-[#E8590C]" />
               <div>
-                <p className="text-xs font-medium text-navy/60">ED reception</p>
-                <p className="font-display text-base font-bold text-navy">
+                <p className="text-xs font-medium text-[#65615B]">ED reception</p>
+                <p className="font-display text-base font-bold text-[#171717]">
                   {targetHospital?.phone}
                 </p>
               </div>
@@ -62,8 +62,8 @@ export default function FamilyPage() {
           </div>
         </div>
 
-        <div className="flex items-center gap-2 border-t border-navy/10 pt-4 text-xs text-navy/65">
-          <Lock className="h-3.5 w-3.5 text-brand" />
+        <div className="flex items-center gap-2 border-t border-[#DDD5CA] pt-4 text-xs text-[#65615B]">
+          <Lock className="h-3.5 w-3.5 text-[#E8590C]" />
           <span>No clinical information is shown here.</span>
         </div>
       </div>

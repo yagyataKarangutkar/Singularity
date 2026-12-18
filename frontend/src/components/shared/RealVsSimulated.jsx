@@ -34,27 +34,27 @@ const ROWS = [
 export default function RealVsSimulated() {
   return (
     <div className="space-y-4">
-      <div className="overflow-x-auto rounded-xl border border-navy/10 bg-white">
+      <div className="overflow-x-auto rounded-2xl border border-[#DDD5CA] bg-[#FFFCF7]">
         <table className="w-full text-left text-xs sm:text-sm">
-          <thead className="bg-soft text-navy/70">
+          <thead className="bg-[#EAE4DA] text-[#65615B]">
             <tr>
               <th className="px-4 py-3 font-semibold">Component</th>
               <th className="px-4 py-3 font-semibold">Real (public)</th>
               <th className="px-4 py-3 font-semibold">Simulated</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-navy/10 text-navy">
+          <tbody className="divide-y divide-[#DDD5CA] text-[#171717]">
             {ROWS.map((row) => (
               <tr key={row.component}>
                 <td className="px-4 py-3 font-medium">{row.component}</td>
-                <td className="px-4 py-3 text-navy/75">{row.real}</td>
-                <td className="px-4 py-3 text-navy/75">{row.simulated}</td>
+                <td className="px-4 py-3 text-[#65615B]">{row.real}</td>
+                <td className="px-4 py-3 text-[#65615B]">{row.simulated}</td>
               </tr>
             ))}
           </tbody>
         </table>
       </div>
-      <p className="text-xs font-semibold text-navy/70">
+      <p className="text-xs font-semibold text-[#65615B]">
         Everything in this prototype is dummy data.
       </p>
     </div>

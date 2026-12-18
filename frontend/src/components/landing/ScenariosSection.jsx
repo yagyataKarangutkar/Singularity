@@ -4,7 +4,7 @@ import { ArrowRight } from 'lucide-react';
 import scenariosData from '../../data/scenarios.json';
 import { useStore } from '../../store/index.js';
 import heroPhoto from '../../assets/hero-ambulance.webp';
-import corridorPhoto from '../../assets/hospital-corridor.webp';
+import hospitalEdPhoto from '../../assets/hospital-ed-ready.jpg';
 import trafficPhoto from '../../assets/urban-traffic.webp';
 import SplitText from '../reactbits/SplitText.jsx';
 import SimulatedBadge from '../shared/SimulatedBadge.jsx';
@@ -16,13 +16,13 @@ const SCENARIO_MEDIA = {
     summary: 'Nearest hospital unconfirmed; farther 24×7 cath lab wins by 3.5 min expected time.',
   },
   bandra_stroke: {
-    image: corridorPhoto,
-    alt: 'Hospital corridor prepared for acute stroke thrombolysis arrival',
+    image: hospitalEdPhoto,
+    alt: 'Hospital emergency clinicians preparing acute stroke bay',
     summary: 'Evaluates CT scanner and thrombolysis readiness across Bandra and Sion.',
   },
   sion_head_trauma: {
     image: trafficPhoto,
-    alt: 'Mumbai arterial roadway at night',
+    alt: 'Mumbai arterial roadway traffic congestion',
     summary: 'Filters strictly for neurosurgery on call, operating theatre, and O-negative blood.',
   },
 };
@@ -42,17 +42,17 @@ export default function ScenariosSection() {
   };
 
   return (
-    <section className="bg-[#F6F1EA] py-24 text-[#0E0F12] sm:py-32">
-      <div className="mx-auto max-w-6xl px-5 space-y-12">
+    <section className="border-t border-[#DDD5CA] bg-[#EAE4DA] py-24 text-[#171717] sm:py-32">
+      <div className="mx-auto max-w-6xl space-y-12 px-5">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div className="space-y-3">
             <div className="flex items-center gap-3">
               <span className="text-xs font-semibold uppercase tracking-[0.14em] text-[#E8590C]">
                 Interactive Presets
               </span>
-              <SimulatedBadge />
+              <SimulatedBadge className="bg-[#FFFCF7]" />
             </div>
-            <h2 className="font-display text-[clamp(34px,4.2vw,56px)] font-bold uppercase leading-[1.0] tracking-[-0.02em] text-[#0E0F12]">
+            <h2 className="font-display text-[clamp(34px,4.2vw,56px)] font-bold uppercase leading-[1.0] tracking-[-0.02em] text-[#171717]">
               <SplitText
                 text={'EXPLORE REAL-WORLD-STYLE\nSCENARIOS.'}
                 triggerOnScroll
@@ -73,11 +73,11 @@ export default function ScenariosSection() {
                 onClick={() => setSelectedId(s.id)}
                 className={`gh-stagger-item group cursor-pointer overflow-hidden rounded-[20px] border transition ${
                   isSelected
-                    ? 'border-[#E8590C] bg-white shadow-[0_18px_40px_rgba(14,15,18,0.08)]'
-                    : 'border-[#0E0F12]/10 bg-white/80 hover:border-[#0E0F12]/30'
+                    ? 'border-[#E8590C] bg-[#FFFCF7] shadow-[0_14px_34px_rgba(23,23,23,0.06)]'
+                    : 'border-[#DDD5CA] bg-[#FFFCF7]/90 hover:border-[#171717]/30'
                 }`}
               >
-                <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#191A1D]">
+                <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#EAE4DA]">
                   <img
                     src={media.image}
                     alt={media.alt}
@@ -85,18 +85,18 @@ export default function ScenariosSection() {
                     className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
                   />
                   <div
-                    className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0E0F12]/70 via-transparent to-transparent"
+                    className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#171717]/70 via-transparent to-transparent"
                     aria-hidden="true"
                   />
-                  <div className="absolute bottom-3 left-4 right-4 flex items-center justify-between text-[11px] font-semibold uppercase tracking-wider text-[#F6F1EA]">
+                  <div className="absolute bottom-3 left-4 right-4 flex items-center justify-between text-[11px] font-semibold uppercase tracking-wider text-[#FFFCF7]">
                     <span>{s.conditionCode.replace('_', ' ')}</span>
-                    <span className="text-[#EAE5DE]/90">{s.location.label}</span>
+                    <span className="text-[#EAE4DA]">{s.location.label}</span>
                   </div>
                 </div>
 
                 <div className="space-y-3 p-6">
                   <div className="flex items-center justify-between gap-2">
-                    <h3 className="font-display text-lg font-bold text-[#0E0F12]">
+                    <h3 className="font-display text-lg font-bold text-[#171717]">
                       {s.title}
                     </h3>
                     {isSelected && (
@@ -104,12 +104,12 @@ export default function ScenariosSection() {
                     )}
                   </div>
 
-                  <p className="text-xs leading-relaxed text-[#8A8D93]">{media.summary}</p>
+                  <p className="text-xs leading-relaxed text-[#65615B]">{media.summary}</p>
 
                   <button
                     type="button"
                     onClick={(e) => handleRun(e, s.id)}
-                    className="inline-flex items-center gap-1.5 pt-1 text-xs font-semibold uppercase tracking-wider text-[#E8590C] transition group-hover:translate-x-0.5 hover:underline"
+                    className="inline-flex items-center gap-1.5 pt-1 text-xs font-semibold uppercase tracking-wider text-[#E8590C] transition group-hover:translate-x-0.5 hover:text-[#C94C0B] hover:underline"
                   >
                     Run this scenario
                     <ArrowRight className="h-3.5 w-3.5" />

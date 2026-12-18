@@ -29,22 +29,18 @@ const PANELS = [
 
 export default function MoreThanDistanceSection() {
   return (
-    <section className="bg-[#191A1D] py-24 text-[#F6F1EA] sm:py-32">
-      <div className="mx-auto max-w-6xl px-5 space-y-14">
+    <section className="border-t border-[#DDD5CA] bg-[#F6F1EA] py-24 text-[#171717] sm:py-32">
+      <div className="mx-auto max-w-6xl space-y-14 px-5">
         <div className="grid gap-6 lg:grid-cols-12 lg:items-end">
           <div className="space-y-3 lg:col-span-7">
             <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#E8590C]">
               Real Mumbai Conditions
             </p>
-            <h2 className="font-display text-[clamp(36px,4.8vw,64px)] font-bold uppercase leading-[0.98] tracking-[-0.02em] text-[#F6F1EA]">
-              <SplitText
-                text={'MORE THAN\nDISTANCE.'}
-                triggerOnScroll
-                stagger={0.055}
-              />
+            <h2 className="font-display text-[clamp(36px,4.8vw,64px)] font-bold uppercase leading-[0.98] tracking-[-0.02em] text-[#171717]">
+              <SplitText text={'MORE THAN\nDISTANCE.'} triggerOnScroll stagger={0.055} />
             </h2>
           </div>
-          <p className="text-base text-[#8A8D93] lg:col-span-5">
+          <p className="text-base text-[#65615B] lg:col-span-5">
             More than availability. More than proximity.
           </p>
         </div>
@@ -54,9 +50,9 @@ export default function MoreThanDistanceSection() {
           {PANELS.map((panel) => (
             <article
               key={panel.num}
-              className="gh-stagger-item gh-clip-reveal group relative overflow-hidden rounded-[20px] bg-[#0E0F12]"
+              className="gh-stagger-item gh-clip-reveal group overflow-hidden rounded-[20px] border border-[#DDD5CA] bg-[#FFFCF7] shadow-[0_10px_28px_rgba(23,23,23,0.04)] transition hover:-translate-y-0.5"
             >
-              <div className="aspect-[3/4] w-full overflow-hidden">
+              <div className="aspect-[4/3] w-full overflow-hidden bg-[#EAE4DA]">
                 <img
                   src={panel.image}
                   alt={panel.alt}
@@ -67,25 +63,14 @@ export default function MoreThanDistanceSection() {
                 />
               </div>
 
-              <div
-                className="pointer-events-none absolute inset-0"
-                style={{
-                  background:
-                    'linear-gradient(180deg, rgba(14,15,18,0.08) 35%, rgba(14,15,18,0.90) 100%)',
-                }}
-                aria-hidden="true"
-              />
-
-              <div className="absolute inset-x-0 bottom-0 p-6 space-y-1.5">
-                <span className="text-xs font-bold tracking-[0.12em] text-[#E8590C]">
+              <div className="space-y-1.5 p-6">
+                <span className="text-xs font-bold tracking-[0.14em] text-[#E8590C]">
                   {panel.num}
                 </span>
-                <h3 className="font-display text-2xl font-bold text-[#F6F1EA]">
+                <h3 className="font-display text-2xl font-bold text-[#171717]">
                   {panel.title}
                 </h3>
-                <p className="text-xs leading-relaxed text-[#EAE5DE]/80">
-                  {panel.desc}
-                </p>
+                <p className="text-sm leading-relaxed text-[#65615B]">{panel.desc}</p>
               </div>
             </article>
           ))}

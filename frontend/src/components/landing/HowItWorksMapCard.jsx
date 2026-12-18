@@ -93,7 +93,7 @@ function RoadRouteOverlay({
             style={{ transformOrigin: 'center', animationDuration: '2.2s' }}
           />
         )}
-        <circle r={7} fill="#E8590C" stroke="#FFFFFF" strokeWidth={2.5} />
+        <circle r={7} fill="#E8590C" stroke="#FFFCF7" strokeWidth={2.5} />
       </g>
 
       {/* Hospital pin ("H") */}
@@ -104,7 +104,7 @@ function RoadRouteOverlay({
           transition: 'opacity 400ms ease-out',
         }}
       >
-        <circle r={15} fill="#0E0F12" stroke="#FFFFFF" strokeWidth={2.5} />
+        <circle r={15} fill="#171717" stroke="#FFFCF7" strokeWidth={2.5} />
         <text
           x={0}
           y={4.5}
@@ -189,7 +189,7 @@ export default function HowItWorksMapCard({
       </MapContainer>
 
       {routeError && (
-        <div className="absolute inset-x-4 top-16 z-[500] rounded-xl border border-[#E8590C]/40 bg-[#F6F1EA]/95 px-3 py-2 text-[11px] font-medium text-[#0E0F12]">
+        <div className="absolute inset-x-4 top-16 z-[500] rounded-xl border border-[#B75B50]/40 bg-[#FFFCF7]/95 px-3 py-2 text-[11px] font-medium text-[#171717]">
           OSRM street route unavailable ({routeError}) — straight-line fallback disabled.
         </div>
       )}

@@ -16,7 +16,7 @@ export default function LandingPage() {
   useLenisGsap(rootRef, heroScrollRef);
 
   return (
-    <div ref={rootRef} className="overflow-x-clip bg-[#F6F1EA] text-[#0E0F12]">
+    <div ref={rootRef} className="overflow-x-clip bg-[#F6F1EA] text-[#171717]">
       <HeroSection scrollProgressRef={heroScrollRef} />
       <HowItWorksSection />
       <NeverWaitsSection />

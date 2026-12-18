@@ -57,13 +57,8 @@ export default function MapView({
   const planBRoute = getRoadCoordinates(planBId);
 
   return (
-    <div className="h-[420px] w-full overflow-hidden rounded-xl2 border border-navy/10 bg-white shadow-card lg:h-[540px]">
-      <MapContainer
-        center={center}
-        zoom={13}
-        scrollWheelZoom
-        className="h-full w-full z-0"
-      >
+    <div className="h-[420px] w-full overflow-hidden rounded-2xl border border-[#DDD5CA] bg-[#FFFCF7] shadow-[0_6px_20px_rgba(23,23,23,0.04)] lg:h-[540px]">
+      <MapContainer center={center} zoom={13} scrollWheelZoom className="z-0 h-full w-full">
         <TileLayer
           attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
           url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
@@ -77,12 +72,12 @@ export default function MapView({
               pane="plan-b-pane"
               positions={planBRoute}
               pathOptions={{
-                color: '#22D3CF',
+                color: '#292825',
                 weight: 4.5,
                 dashArray: '10 10',
                 lineCap: 'round',
                 lineJoin: 'round',
-                opacity: 0.92,
+                opacity: 0.88,
               }}
             />
           )}
@@ -94,7 +89,7 @@ export default function MapView({
               pane="plan-a-pane"
               positions={planARoute}
               pathOptions={{
-                color: '#3765E0',
+                color: '#E8590C',
                 weight: 6,
                 lineCap: 'round',
                 lineJoin: 'round',
@@ -122,14 +117,16 @@ export default function MapView({
               center={center}
               radius={9}
               pathOptions={{
-                color: '#020B22',
-                fillColor: '#22D3CF',
+                color: '#171717',
+                fillColor: '#E8590C',
                 fillOpacity: 1,
                 weight: 2.5,
               }}
             >
               <Tooltip permanent direction="top" offset={[0, -8]}>
-                <span className="text-xs font-semibold">Incident: {incidentLocation.label}</span>
+                <span className="text-xs font-semibold text-[#171717]">
+                  Incident: {incidentLocation.label}
+                </span>
               </Tooltip>
             </CircleMarker>
           )}
@@ -137,7 +134,7 @@ export default function MapView({
           {hospitals.map((h) => {
             const isPlanA = h.id === planAId;
             const isPlanB = h.id === planBId;
-            const color = isPlanA ? '#3765E0' : isPlanB ? '#22D3CF' : '#64748B';
+            const color = isPlanA ? '#E8590C' : isPlanB ? '#292825' : '#858078';
             const radius = isPlanA ? 9 : isPlanB ? 8 : 5;
 
             return (
@@ -147,23 +144,23 @@ export default function MapView({
                 center={[h.lat, h.lng]}
                 radius={radius}
                 pathOptions={{
-                  color: '#FFFFFF',
+                  color: '#FFFCF7',
                   fillColor: color,
                   fillOpacity: isPlanA || isPlanB ? 1 : 0.78,
                   weight: 2,
                 }}
               >
                 <Popup>
-                  <div className="text-xs">
+                  <div className="text-xs text-[#171717]">
                     <p className="font-semibold">{h.name}</p>
-                    <p className="text-navy/70">{h.area}</p>
-                    {isPlanA && <p className="mt-1 font-semibold text-brand">Current Plan A</p>}
-                    {isPlanB && <p className="mt-1 font-semibold text-teal">Current Plan B</p>}
+                    <p className="text-[#65615B]">{h.area}</p>
+                    {isPlanA && <p className="mt-1 font-semibold text-[#E8590C]">Current Plan A</p>}
+                    {isPlanB && <p className="mt-1 font-semibold text-[#292825]">Current Plan B</p>}
                   </div>
                 </Popup>
                 {(isPlanA || isPlanB) && (
                   <Tooltip permanent direction="right" offset={[8, 0]}>
-                    <span className="text-xs font-semibold">
+                    <span className="text-xs font-semibold text-[#171717]">
                       {isPlanA ? 'Plan A' : 'Plan B'}: {h.area}
                     </span>
                   </Tooltip>
