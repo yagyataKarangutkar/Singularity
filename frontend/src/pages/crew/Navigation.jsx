@@ -1,12 +1,15 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
   AlertTriangle,
   ArrowRight,
   Bell,
   CheckCircle2,
+  CornerUpRight,
+  Loader2,
   Navigation as NavIcon,
   PhoneCall,
+  RefreshCw,
   Route,
   ShieldAlert,
 } from 'lucide-react';
@@ -14,6 +17,7 @@ import hospitalsData from '../../data/hospitals.json';
 import floodsData from '../../data/floods.json';
 import { useStore } from '../../store/index.js';
 import MapView from '../../components/crew/MapView.jsx';
+import { fetchAvoidanceOsrmRoute, fetchOsrmRoutes } from '../../services/osrmRouting.js';
 
 const STAGES = [
   { stage: 1, label: 'Heads-up' },
@@ -35,15 +39,21 @@ export default function Navigation() {
   const planBId = useStore((s) => s.planBId);
   const alert = useStore((s) => s.alert);
   const roadHazards = useStore((s) => s.roadHazards);
+  const activeRoutes = useStore((s) => s.activeRoutes);
   const routeNotice = useStore((s) => s.routeNotice);
   const dispatcherTakeover = useStore((s) => s.dispatcherTakeover);
   const sendPreAlert = useStore((s) => s.sendPreAlert);
   const markRefused = useStore((s) => s.markRefused);
   const reportRoadBlockage = useStore((s) => s.reportRoadBlockage);
+  const setHospitalRoute = useStore((s) => s.setHospitalRoute);
+  const setHospitalRouteError = useStore((s) => s.setHospitalRouteError);
 
   const [showRefusePicker, setShowRefusePicker] = useState(false);
   const [showBlockPicker, setShowBlockPicker] = useState(false);
   const [blockedHospitalId, setBlockedHospitalId] = useState('');
+  const [blockedStepIdx, setBlockedStepIdx] = useState(0);
+  const [routeLoading, setRouteLoading] = useState(false);
+  const [retryCounter, setRetryCounter] = useState(0);
   const [toast, setToast] = useState(null);
 
   useEffect(() => {
@@ -51,6 +61,98 @@ export default function Navigation() {
     const timer = setTimeout(() => setToast(null), 4000);
     return () => clearTimeout(timer);
   }, [toast]);
+
+  const hospitals = hospitalsData.hospitals || [];
+  const floods = floodsData.floods || [];
+
+  const activeHazards = useMemo(
+    () => [...(emergency?.monsoon !== false ? floods : []), ...(roadHazards || [])],
+    [emergency?.monsoon, floods, roadHazards]
+  );
+
+  // Fetch genuine road-network OSRM routes for Plan A and Plan B
+  const loadOsrmRoutes = useCallback(
+    async (signal) => {
+      if (!emergency?.location) return;
+      const origin = [emergency.location.lat, emergency.location.lng];
+      const targets = [planAId, planBId].filter(Boolean);
+      if (targets.length === 0) return;
+
+      setRouteLoading(true);
+      await Promise.all(
+        targets.map(async (hospId) => {
+          const hosp = hospitals.find((h) => h.id === hospId);
+          if (!hosp) return;
+
+          const destination = [hosp.lat, hosp.lng];
+          const blockedPoints = (roadHazards || [])
+            .filter(
+              (hz) =>
+                hz.active !== false &&
+                Array.isArray(hz.affects) &&
+                hz.affects.includes(hospId) &&
+                Array.isArray(hz.blockedPoint)
+            )
+            .map((hz) => hz.blockedPoint);
+
+          try {
+            let selectedRoute;
+            if (blockedPoints.length > 0) {
+              selectedRoute = await fetchAvoidanceOsrmRoute({
+                origin,
+                destination,
+                blockedPoints,
+                hour: emergency.hour,
+                monsoon: emergency.monsoon !== false,
+                destinationLabel: hosp.name,
+                signal,
+              });
+            } else {
+              const routes = await fetchOsrmRoutes({
+                origin,
+                destination,
+                alternatives: true,
+                hour: emergency.hour,
+                monsoon: emergency.monsoon !== false,
+                destinationLabel: hosp.name,
+                signal,
+              });
+              // For Plan B, pick an alternative if different corridor exists and same target; otherwise primary road route
+              selectedRoute = routes[0];
+            }
+
+            if (!signal?.aborted && selectedRoute) {
+              setHospitalRoute(hospId, selectedRoute);
+            }
+          } catch (err) {
+            if (!signal?.aborted) {
+              setHospitalRouteError(hospId, err?.message || 'OSRM routing unavailable');
+            }
+          }
+        })
+      );
+      if (!signal?.aborted) {
+        setRouteLoading(false);
+      }
+    },
+    [
+      emergency?.location,
+      emergency?.hour,
+      emergency?.monsoon,
+      planAId,
+      planBId,
+      roadHazards,
+      hospitals,
+      setHospitalRoute,
+      setHospitalRouteError,
+    ]
+  );
+
+  useEffect(() => {
+    const controller = new AbortController();
+    loadOsrmRoutes(controller.signal);
+    return () => controller.abort();
+  }, [loadOsrmRoutes, retryCounter]);
 
   if (!emergency) {
     return (
@@ -69,14 +171,32 @@ export default function Navigation() {
     );
   }
 
-  const hospitals = hospitalsData.hospitals || [];
-  const floods = floodsData.floods || [];
-  const activeHazards = [
-    ...(emergency.monsoon !== false ? floods : []),
-    ...(roadHazards || []),
-  ];
   const planA = ranking.find((h) => h.hospitalId === planAId) || null;
   const planB = ranking.find((h) => h.hospitalId === planBId) || null;
+
+  const planAOsrm = planAId ? activeRoutes?.[planAId] : null;
+  const planBOsrm = planBId ? activeRoutes?.[planBId] : null;
+  const routeError = planAOsrm?.error || planBOsrm?.error || null;
+
+  const planAFloodDelay = activeHazards
+    .filter((hz) => hz.active !== false && Array.isArray(hz.affects) && hz.affects.includes(planAId))
+    .reduce((acc, hz) => acc + Number(hz.delayMin || 0), 0);
+
+  const planBFloodDelay = activeHazards
+    .filter((hz) => hz.active !== false && Array.isArray(hz.affects) && hz.affects.includes(planBId))
+    .reduce((acc, hz) => acc + Number(hz.delayMin || 0), 0);
+
+  const displayedPlanAEta = planAOsrm?.estimatedMinutes
+    ? planAOsrm.estimatedMinutes + planAFloodDelay
+    : planA?.etaP80 ?? '--';
+
+  const displayedPlanBEta = planBOsrm?.estimatedMinutes
+    ? planBOsrm.estimatedMinutes + planBFloodDelay
+    : planB?.etaP80 ?? '--';
+
+  const blockCandidateSteps = (planAOsrm?.steps || []).filter(
+    (s) => s.location && s.maneuverType !== 'arrive'
+  );
 
   const handleSwitchToPlanB = (reasonCode) => {
     const nextHospitalName = planB?.name || 'Plan B';
@@ -93,9 +213,17 @@ export default function Navigation() {
     const targetId = blockedHospitalId || planAId;
     if (!targetId) return;
     const targetHosp = hospitals.find((h) => h.id === targetId);
+    const chosenStep =
+      targetId === planAId && blockCandidateSteps[blockedStepIdx]
+        ? blockCandidateSteps[blockedStepIdx]
+        : null;
+
     const res = reportRoadBlockage({
       affectsHospitalId: targetId,
-      label: `Simulated road blockage on ${targetHosp?.area || targetId} route`,
+      blockedPoint: chosenStep?.location || null,
+      label: chosenStep?.roadName
+        ? `Blocked road: ${chosenStep.roadName}`
+        : `Simulated road blockage on ${targetHosp?.area || targetId} route`,
       delayMin: 12,
     });
     setShowBlockPicker(false);
@@ -143,6 +271,26 @@ export default function Navigation() {
         </div>
       )}
 
+      {routeError && (
+        <div
+          role="alert"
+          className="flex flex-wrap items-center justify-between gap-3 rounded-xl2 border border-alert/40 bg-alert/10 px-4 py-3 text-xs font-medium text-alert"
+        >
+          <span className="flex items-center gap-2">
+            <AlertTriangle className="h-4 w-4 shrink-0" />
+            Road-network routing error ({routeError}). Straight-line geometry is disabled to prevent misleading routes.
+          </span>
+          <button
+            type="button"
+            onClick={() => setRetryCounter((c) => c + 1)}
+            className="inline-flex items-center gap-1 rounded-lg bg-alert px-3 py-1.5 text-xs font-semibold text-white hover:opacity-90"
+          >
+            <RefreshCw className="h-3.5 w-3.5" />
+            Retry OSRM route
+          </button>
+        </div>
+      )}
+
       {routeNotice && !toast && (
         <div className="rounded-xl2 border border-brand/25 bg-white px-4 py-2.5 text-xs font-medium text-navy shadow-card">
           {routeNotice}
@@ -173,21 +321,30 @@ export default function Navigation() {
       )}
 
       <div className="grid gap-5 lg:grid-cols-3">
-        <div className="lg:col-span-2 space-y-2">
-          <MapView
-            incidentLocation={emergency.location}
-            hospitals={hospitals}
-            planAId={planAId}
-            planBId={planBId}
-            routes={emergency.routes}
-            floods={activeHazards}
-          />
+        <div className="lg:col-span-2 space-y-3">
+          <div className="relative">
+            <MapView
+              incidentLocation={emergency.location}
+              hospitals={hospitals}
+              planAId={planAId}
+              planBId={planBId}
+              osrmRoutes={activeRoutes}
+              floods={activeHazards}
+            />
+            {routeLoading && (
+              <div className="pointer-events-none absolute right-3 top-3 z-[500] inline-flex items-center gap-1.5 rounded-full bg-white/95 px-3 py-1 text-xs font-semibold text-navy shadow-card">
+                <Loader2 className="h-3.5 w-3.5 animate-spin text-brand" />
+                Calculating OSRM road route...
+              </div>
+            )}
+          </div>
+
           <div className="flex flex-wrap items-center gap-4 px-1 text-xs text-navy/70">
             <span className="inline-flex items-center gap-1.5">
-              <span className="h-1 w-5 rounded bg-brand" /> Plan A route
+              <span className="h-1.5 w-5 rounded-full bg-brand" /> Plan A route (OSRM road)
             </span>
             <span className="inline-flex items-center gap-1.5">
-              <span className="h-1 w-5 border-b-2 border-dashed border-teal" /> Plan B route (dashed)
+              <span className="h-1 w-5 border-b-2 border-dashed border-teal" /> Plan B route (OSRM dashed)
             </span>
             <span className="inline-flex items-center gap-1.5">
               <span className="h-2.5 w-5 rounded bg-brand/35" /> Flood delay segment
@@ -196,6 +353,35 @@ export default function Navigation() {
               <span className="h-1 w-5 border-b-2 border-dashed border-alert" /> Road blockage (simulated)
             </span>
           </div>
+
+          {/* Turn-by-turn OSRM navigation instructions */}
+          {planAOsrm?.steps?.length > 0 && (
+            <section className="rounded-xl2 bg-white p-5 shadow-card space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h2 className="inline-flex items-center gap-2 font-display text-sm font-bold text-navy">
+                  <CornerUpRight className="h-4 w-4 text-brand" />
+                  Turn-by-turn directions to {planA?.area || 'Plan A'} (OSRM)
+                </h2>
+                <span className="text-xs font-medium text-navy/65">
+                  {planAOsrm.distanceKm} km · {planAOsrm.rawDurationMin} min free-flow ({displayedPlanAEta} min Mumbai P80
+                  {planAFloodDelay > 0 ? ` incl. +${planAFloodDelay}m delay` : ''})
+                  {planAOsrm.isDetour ? ' · Detour active' : ''}
+                </span>
+              </div>
+
+              <ol className="max-h-56 divide-y divide-navy/10 overflow-y-auto pr-1 text-xs">
+                {planAOsrm.steps.map((step, idx) => (
+                  <li key={step.id} className="flex items-center justify-between gap-3 py-2">
+                    <span className="text-navy">
+                      <span className="mr-2 font-semibold text-brand">{idx + 1}.</span>
+                      {step.instruction}
+                    </span>
+                    <span className="shrink-0 font-medium text-navy/60">{step.distanceText}</span>
+                  </li>
+                ))}
+              </ol>
+            </section>
+          )}
         </div>
 
         <aside className="space-y-4">
@@ -207,7 +393,7 @@ export default function Navigation() {
                 Active Destination (Plan A)
               </span>
               <span className="font-display text-lg font-bold text-navy">
-                {planA?.etaP80 ?? '--'} min
+                {displayedPlanAEta} min
               </span>
             </div>
 
@@ -216,15 +402,24 @@ export default function Navigation() {
                 {planA?.name || 'No destination'}
               </h2>
               <p className="text-xs text-navy/60">
-                {planA?.area} · {planA ? `${Math.round(planA.p * 100)}% ready` : ''}
+                {planA?.area}
+                {planAOsrm?.distanceKm ? ` · ${planAOsrm.distanceKm} km` : ''}
+                {planA ? ` · ${Math.round(planA.p * 100)}% ready` : ''}
               </p>
+              {planAFloodDelay > 0 && (
+                <p className="mt-1 text-xs font-medium text-brand">
+                  Includes +{planAFloodDelay} min flood / road-blockage delay
+                </p>
+              )}
             </div>
 
             {planB && (
               <div className="rounded-xl bg-soft p-3 text-xs">
                 <span className="font-semibold text-navy/70">Plan B ready: </span>
                 <span className="font-semibold text-navy">{planB.name}</span>{' '}
-                <span className="text-navy/60">({planB.etaP80} min)</span>
+                <span className="text-navy/60">
+                  ({displayedPlanBEta} min{planBOsrm?.distanceKm ? `, ${planBOsrm.distanceKm} km` : ''})
+                </span>
               </div>
             )}
           </div>
@@ -292,6 +487,7 @@ export default function Navigation() {
                 type="button"
                 onClick={() => {
                   setBlockedHospitalId(planAId || '');
+                  setBlockedStepIdx(Math.floor(blockCandidateSteps.length / 2));
                   setShowBlockPicker((prev) => !prev);
                 }}
                 className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-navy/15 bg-white px-3.5 py-2.5 text-xs font-medium text-navy hover:bg-soft"
@@ -304,14 +500,14 @@ export default function Navigation() {
             {showBlockPicker && (
               <div className="space-y-2 rounded-xl border border-brand/25 bg-soft p-3">
                 <p className="text-xs font-semibold text-navy">
-                  Report simulated road blockage (+12 min delay):
+                  Report simulated road blockage (+12 min &amp; OSRM detour):
                 </p>
-                <div className="flex flex-wrap items-center gap-2">
+                <div className="space-y-2">
                   <select
                     value={blockedHospitalId || planAId || ''}
                     onChange={(e) => setBlockedHospitalId(e.target.value)}
                     aria-label="Blocked route hospital"
-                    className="rounded-lg border border-navy/15 bg-white px-2.5 py-1.5 text-xs text-navy"
+                    className="w-full rounded-lg border border-navy/15 bg-white px-2.5 py-1.5 text-xs text-navy"
                   >
                     {ranking.map((h) => (
                       <option key={h.hospitalId} value={h.hospitalId}>
@@ -319,12 +515,28 @@ export default function Navigation() {
                       </option>
                     ))}
                   </select>
+
+                  {blockedHospitalId === planAId && blockCandidateSteps.length > 0 && (
+                    <select
+                      value={blockedStepIdx}
+                      onChange={(e) => setBlockedStepIdx(Number(e.target.value))}
+                      aria-label="Blocked road segment"
+                      className="w-full rounded-lg border border-navy/15 bg-white px-2.5 py-1.5 text-xs text-navy"
+                    >
+                      {blockCandidateSteps.map((st, idx) => (
+                        <option key={st.id} value={idx}>
+                          Near: {st.roadName} ({st.distanceText})
+                        </option>
+                      ))}
+                    </select>
+                  )}
+
                   <button
                     type="button"
                     onClick={handleRoadBlocked}
-                    className="rounded-lg bg-brand px-3 py-1.5 text-xs font-semibold text-white hover:opacity-90"
+                    className="w-full rounded-lg bg-brand px-3 py-1.5 text-xs font-semibold text-white hover:opacity-90"
                   >
-                    Apply blockage &amp; re-rank
+                    Apply blockage &amp; recalculate road route
                   </button>
                 </div>
               </div>

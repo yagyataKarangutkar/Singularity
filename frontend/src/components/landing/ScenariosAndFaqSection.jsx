@@ -22,21 +22,21 @@ const FAQS = [
 const SCENARIO_VISUALS = {
   STEMI: {
     icon: HeartPulse,
-    bg: 'from-[#0B1B3E] to-[#193A7A]',
-    accent: '#22D3CF',
+    bg: 'from-[#EAF2FE] to-[#D8E7FC]',
+    accent: '#3765E0',
     path: 'M20 74 Q75 68 125 38 T215 24',
     sublabel: '24×7 Cath Lab · Monsoon flood +3 min',
   },
   STROKE: {
     icon: Brain,
-    bg: 'from-[#102652] to-[#1F4B8E]',
-    accent: '#3765E0',
+    bg: 'from-[#E8F8F7] to-[#D4F2F0]',
+    accent: '#0D9488',
     path: 'M25 28 Q95 72 155 48 T215 62',
     sublabel: 'CT + Thrombolysis · BKC afternoon',
   },
   HEAD_TRAUMA: {
     icon: ShieldAlert,
-    bg: 'from-[#081530] to-[#162C5C]',
+    bg: 'from-[#FEF0EF] to-[#FCE2E1]',
     accent: '#F0605D',
     path: 'M20 62 Q95 22 155 58 T215 30',
     sublabel: 'Neurosurgery + OT · Sion night RTA',
@@ -86,7 +86,7 @@ export default function ScenariosAndFaqSection() {
                   }`}
                 >
                   {/* Distinct route mini-visual per scenario */}
-                  <div className={`relative h-36 bg-gradient-to-br ${vis.bg} p-4 text-white`}>
+                  <div className={`relative h-36 bg-gradient-to-br ${vis.bg} p-4 text-navy`}>
                     <svg viewBox="0 0 240 90" className="h-full w-full" aria-hidden="true">
                       <path
                         d={vis.path}
@@ -95,10 +95,10 @@ export default function ScenariosAndFaqSection() {
                         strokeWidth="3.5"
                         strokeLinecap="round"
                       />
-                      <circle cx="22" cy="65" r="5" fill="#FFFFFF" />
+                      <circle cx="22" cy="65" r="5" fill="#020B22" />
                       <circle cx="215" cy="28" r="6" fill={vis.accent} stroke="#FFFFFF" strokeWidth="2" />
                     </svg>
-                    <div className="absolute left-4 top-3 flex items-center gap-1.5 text-[11px] font-semibold text-white/90">
+                    <div className="absolute left-4 top-3 flex items-center gap-1.5 text-[11px] font-semibold text-navy">
                       <Icon className="h-3.5 w-3.5" />
                       {s.conditionCode.replace('_', ' ')} · {s.location.label}
                     </div>
@@ -176,15 +176,15 @@ export default function ScenariosAndFaqSection() {
       </section>
 
       {/* SECTION 7 — FINAL CTA */}
-      <section className="relative overflow-hidden bg-[#06112B] py-20 text-white">
+      <section className="relative overflow-hidden bg-brand py-20 text-white">
         <svg
           viewBox="0 0 1200 320"
-          className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-30"
+          className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-20"
           aria-hidden="true"
         >
-          <rect x="780" y="50" width="300" height="270" fill="#132A5E" />
-          <rect x="780" y="50" width="300" height="18" fill="#3765E0" />
-          <rect x="880" y="190" width="90" height="130" fill="#22D3CF" opacity="0.45" />
+          <rect x="780" y="50" width="300" height="270" fill="#FFFFFF" />
+          <rect x="780" y="50" width="300" height="18" fill="#22D3CF" />
+          <rect x="880" y="190" width="90" height="130" fill="#22D3CF" opacity="0.65" />
           <path d="M1015 85h14v14h14v14h-14v14h-14v-14h-14v-14h14z" fill="#F0605D" />
           <path d="M0 280 Q420 265 890 285" fill="none" stroke="#22D3CF" strokeWidth="3" strokeDasharray="16 14" />
         </svg>
@@ -197,7 +197,7 @@ export default function ScenariosAndFaqSection() {
             <h2 className="font-display text-3xl font-bold sm:text-4xl">
               Every minute matters.
             </h2>
-            <p className="text-base text-white/80">
+            <p className="text-base text-white/85">
               Help the ambulance reach the hospital that&apos;s ready.
             </p>
           </div>
@@ -212,7 +212,7 @@ export default function ScenariosAndFaqSection() {
             </Link>
             <Link
               to="/login"
-              className="inline-flex items-center rounded-xl border border-white/25 px-5 py-3.5 text-sm font-semibold text-white transition hover:bg-white/10"
+              className="inline-flex items-center rounded-xl border border-white/35 px-5 py-3.5 text-sm font-semibold text-white transition hover:bg-white/10"
             >
               Switch Roles
             </Link>

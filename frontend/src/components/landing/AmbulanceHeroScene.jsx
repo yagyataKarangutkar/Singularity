@@ -117,18 +117,6 @@ function buildAmbulance() {
     ambulance.add(tl);
   });
 
-  // Headlight glow pool on road
-  const beamMat = new THREE.MeshBasicMaterial({
-    color: 0xfef08a,
-    transparent: true,
-    opacity: 0.16,
-    depthWrite: false,
-  });
-  const beam = new THREE.Mesh(new THREE.ConeGeometry(1.4, 4.4, 16, 1, true), beamMat);
-  beam.rotation.z = Math.PI / 2;
-  beam.position.set(4.5, 0.35, 0);
-  ambulance.add(beam);
-
   // Emergency roof lightbar
   const lightbarBase = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.1, 1.14), chassisMat);
   lightbarBase.position.set(0.98, 1.84, 0);
@@ -187,10 +175,10 @@ function buildAmbulance() {
 }
 
 function buildUrbanEnvironment(scene) {
-  // Ground plane
+  // Light daylight ground plane
   const ground = new THREE.Mesh(
     new THREE.PlaneGeometry(80, 56),
-    new THREE.MeshStandardMaterial({ color: 0x0f1d3a, roughness: 0.92 })
+    new THREE.MeshStandardMaterial({ color: 0xdde9f7, roughness: 0.94 })
   );
   ground.rotation.x = -Math.PI / 2;
   ground.receiveShadow = true;
@@ -199,15 +187,15 @@ function buildUrbanEnvironment(scene) {
   // Continuous avenue stretching edge to edge
   const road = new THREE.Mesh(
     new THREE.PlaneGeometry(80, 5.4),
-    new THREE.MeshStandardMaterial({ color: 0x162238, roughness: 0.85, metalness: 0.08 })
+    new THREE.MeshStandardMaterial({ color: 0x3b495e, roughness: 0.88, metalness: 0.04 })
   );
   road.rotation.x = -Math.PI / 2;
   road.position.set(0, 0.015, 0.6);
   road.receiveShadow = true;
   scene.add(road);
 
-  // Sidewalk curbs
-  const curbMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.8 });
+  // Crisp light sidewalk curbs
+  const curbMat = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.8 });
   const backCurb = new THREE.Mesh(new THREE.BoxGeometry(80, 0.14, 0.4), curbMat);
   backCurb.position.set(0, 0.07, -2.2);
   const frontCurb = new THREE.Mesh(new THREE.BoxGeometry(80, 0.14, 0.4), curbMat);
@@ -215,7 +203,7 @@ function buildUrbanEnvironment(scene) {
   scene.add(backCurb, frontCurb);
 
   // Dashed lane markings
-  const dashMat = new THREE.MeshBasicMaterial({ color: 0xe2e8f0, transparent: true, opacity: 0.8 });
+  const dashMat = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.9 });
   for (let x = -28; x <= 28; x += 2.6) {
     const dash = new THREE.Mesh(new THREE.PlaneGeometry(1.3, 0.12), dashMat);
     dash.rotation.x = -Math.PI / 2;
@@ -223,21 +211,20 @@ function buildUrbanEnvironment(scene) {
     scene.add(dash);
   }
 
-  // Hospital building + glowing emergency entrance on right midground
+  // Hospital building + emergency entrance on right midground
   const hospital = new THREE.Group();
-  const wallMat = new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.45 });
+  const wallMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.4 });
   const accentMat = new THREE.MeshStandardMaterial({ color: 0x3765e0, roughness: 0.35 });
   const tealMat = new THREE.MeshStandardMaterial({
     color: 0x22d3cf,
     emissive: 0x22d3cf,
-    emissiveIntensity: 0.45,
+    emissiveIntensity: 0.2,
     roughness: 0.3,
   });
   const winGlowMat = new THREE.MeshStandardMaterial({
     color: 0x93c5fd,
-    emissive: 0x3765e0,
-    emissiveIntensity: 0.35,
     roughness: 0.2,
+    metalness: 0.15,
   });
 
   const tower = new THREE.Mesh(new THREE.BoxGeometry(8.2, 6.2, 4.2), wallMat);
@@ -272,24 +259,20 @@ function buildUrbanEnvironment(scene) {
   doorway.position.set(-1.3, 0.72, 2.12);
   hospital.add(doorway);
 
-  const entryLight = new THREE.PointLight(0x22d3cf, 2.8, 9);
+  const entryLight = new THREE.PointLight(0x22d3cf, 1.0, 8);
   entryLight.position.set(-1.3, 1.35, 3.2);
   hospital.add(entryLight);
 
-  const hospitalCross = createMedicalCross(0xf0605d, 1.75, true);
+  const hospitalCross = createMedicalCross(0xf0605d, 1.75, false);
   hospitalCross.position.set(2.55, 5.2, 2.18);
   hospital.add(hospitalCross);
 
   hospital.position.set(7.4, 0, -5.2);
   scene.add(hospital);
 
-  // Mumbai-inspired urban skyline blocks with subtle lit window strips
-  const buildingMat = new THREE.MeshStandardMaterial({ color: 0x16264a, roughness: 0.85 });
-  const litWinMat = new THREE.MeshStandardMaterial({
-    color: 0xfef3c7,
-    emissive: 0xfde68a,
-    emissiveIntensity: 0.45,
-  });
+  // Soft airy Mumbai-inspired skyline blocks
+  const buildingMat = new THREE.MeshStandardMaterial({ color: 0xcbd8ec, roughness: 0.85 });
+  const litWinMat = new THREE.MeshStandardMaterial({ color: 0xeff6ff, roughness: 0.5 });
 
   const skylineSpecs = [
     [-13.5, 4.2, -9.8, 4.2, 8.4, 3.2],
@@ -303,9 +286,9 @@ function buildUrbanEnvironment(scene) {
   skylineSpecs.forEach(([x, y, z, w, h, d]) => {
     const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), buildingMat);
     b.position.set(x, y, z);
+    b.receiveShadow = true;
     scene.add(b);
 
-    // Subtle lit window bands
     for (let wy = 1.6; wy < h - 0.8; wy += 1.4) {
       const strip = new THREE.Mesh(new THREE.BoxGeometry(w * 0.65, 0.22, 0.06), litWinMat);
       strip.position.set(x, wy, z + d / 2 + 0.02);
@@ -314,8 +297,8 @@ function buildUrbanEnvironment(scene) {
   });
 
   // Roadside trees
-  const trunkMat = new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.9 });
-  const leafMat = new THREE.MeshStandardMaterial({ color: 0x15803d, roughness: 0.8 });
+  const trunkMat = new THREE.MeshStandardMaterial({ color: 0x64748b, roughness: 0.9 });
+  const leafMat = new THREE.MeshStandardMaterial({ color: 0x22c55e, roughness: 0.78 });
   [-11.2, -6.5, -1.8, 12.2].forEach((x) => {
     const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.14, 1.0, 8), trunkMat);
     trunk.position.set(x, 0.5, -3.2);
@@ -325,15 +308,10 @@ function buildUrbanEnvironment(scene) {
     scene.add(trunk, crown);
   });
 
-  // Warm streetlights along the avenue
-  const poleMat = new THREE.MeshStandardMaterial({ color: 0x475569, metalness: 0.45, roughness: 0.5 });
-  const lampMat = new THREE.MeshStandardMaterial({
-    color: 0xfef9c3,
-    emissive: 0xfde047,
-    emissiveIntensity: 1.2,
-  });
+  // Streetlights along the avenue
+  const poleMat = new THREE.MeshStandardMaterial({ color: 0x64748b, metalness: 0.35, roughness: 0.55 });
+  const lampMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.3 });
 
-  const streetLights = [];
   [-9.5, -3.0, 3.5, 10.5].forEach((x) => {
     const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.07, 3.4, 8), poleMat);
     pole.position.set(x, 1.7, -2.5);
@@ -342,31 +320,24 @@ function buildUrbanEnvironment(scene) {
     const lamp = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.09, 0.22), lampMat);
     lamp.position.set(x, 3.3, -1.92);
     scene.add(pole, arm, lamp);
-
-    if (x === -3.0 || x === 3.5) {
-      const pLight = new THREE.PointLight(0xfde68a, 1.5, 9);
-      pLight.position.set(x, 3.1, -1.6);
-      scene.add(pLight);
-      streetLights.push(pLight);
-    }
   });
 
-  return { entryLight, streetLights };
+  return { entryLight };
 }
 
 function FallbackHeroBackdrop() {
   return (
-    <div className="flex h-full w-full items-end justify-end bg-gradient-to-br from-[#07122B] via-[#0F234B] to-[#17366E] p-8">
-      <svg viewBox="0 0 640 300" className="w-full max-w-2xl opacity-90" aria-hidden="true">
-        <rect x="0" y="220" width="640" height="80" fill="#162238" />
-        <line x1="20" y1="260" x2="620" y2="260" stroke="#E2E8F0" strokeWidth="4" strokeDasharray="24 18" />
-        <rect x="430" y="70" width="160" height="150" rx="6" fill="#F1F5F9" />
+    <div className="flex h-full w-full items-end justify-end bg-gradient-to-br from-[#F3F8FD] via-[#E8F1FC] to-[#DCE9FA] p-8">
+      <svg viewBox="0 0 640 300" className="w-full max-w-2xl" aria-hidden="true">
+        <rect x="0" y="220" width="640" height="80" fill="#3B495E" />
+        <line x1="20" y1="260" x2="620" y2="260" stroke="#FFFFFF" strokeWidth="4" strokeDasharray="24 18" />
+        <rect x="430" y="70" width="160" height="150" rx="6" fill="#FFFFFF" stroke="#CBD5E1" strokeWidth="2" />
         <rect x="430" y="70" width="160" height="16" fill="#3765E0" />
         <rect x="485" y="165" width="50" height="55" fill="#22D3CF" opacity="0.8" />
         <path d="M555 95h10v10h10v10h-10v10h-10v-10h-10v-10h10z" fill="#F0605D" />
         <g transform="translate(210, 148)">
-          <rect x="0" y="10" width="128" height="62" rx="6" fill="#F8FAFC" />
-          <path d="M128 24h34l18 20v28h-52z" fill="#F8FAFC" />
+          <rect x="0" y="10" width="128" height="62" rx="6" fill="#FFFFFF" stroke="#CBD5E1" strokeWidth="2" />
+          <path d="M128 24h34l18 20v28h-52z" fill="#FFFFFF" stroke="#CBD5E1" strokeWidth="2" />
           <rect x="0" y="45" width="180" height="10" fill="#3765E0" />
           <rect x="64" y="4" width="24" height="6" rx="2" fill="#F0605D" />
           <circle cx="38" cy="74" r="14" fill="#020B22" />
@@ -414,30 +385,30 @@ export default function AmbulanceHeroScene({ scrollProgressRef }) {
     container.appendChild(renderer.domElement);
 
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x091633);
-    scene.fog = new THREE.FogExp2(0x0b1b3d, 0.022);
+    scene.background = new THREE.Color(0xeaf2fc);
+    scene.fog = new THREE.FogExp2(0xeaf2fc, 0.018);
 
     const isMobile = width < 768;
     const camera = new THREE.PerspectiveCamera(isMobile ? 48 : 38, width / height, 0.1, 80);
     camera.position.set(-4.2, 3.6, isMobile ? 14.5 : 11.4);
     camera.lookAt(1.6, 1.35, -0.8);
 
-    const hemiLight = new THREE.HemisphereLight(0xc7d2fe, 0x0f172a, 0.95);
+    const hemiLight = new THREE.HemisphereLight(0xffffff, 0xdbeafe, 1.55);
     scene.add(hemiLight);
 
-    const moonLight = new THREE.DirectionalLight(0xe0f2fe, 1.25);
-    moonLight.position.set(10, 14, 10);
-    moonLight.castShadow = true;
-    moonLight.shadow.mapSize.set(1024, 1024);
-    moonLight.shadow.camera.near = 2;
-    moonLight.shadow.camera.far = 36;
-    moonLight.shadow.camera.left = -16;
-    moonLight.shadow.camera.right = 16;
-    moonLight.shadow.camera.top = 12;
-    moonLight.shadow.camera.bottom = -12;
-    scene.add(moonLight);
+    const sunLight = new THREE.DirectionalLight(0xffffff, 1.6);
+    sunLight.position.set(10, 16, 10);
+    sunLight.castShadow = true;
+    sunLight.shadow.mapSize.set(1024, 1024);
+    sunLight.shadow.camera.near = 2;
+    sunLight.shadow.camera.far = 36;
+    sunLight.shadow.camera.left = -16;
+    sunLight.shadow.camera.right = 16;
+    sunLight.shadow.camera.top = 12;
+    sunLight.shadow.camera.bottom = -12;
+    scene.add(sunLight);
 
-    const rimLight = new THREE.DirectionalLight(0x3765e0, 0.55);
+    const rimLight = new THREE.DirectionalLight(0x93c5fd, 0.45);
     rimLight.position.set(-10, 6, -4);
     scene.add(rimLight);
 
@@ -544,7 +515,7 @@ export default function AmbulanceHeroScene({ scrollProgressRef }) {
   }, [scrollProgressRef]);
 
   return (
-    <div className="pointer-events-none absolute inset-0 overflow-hidden bg-[#091633]">
+    <div className="pointer-events-none absolute inset-0 overflow-hidden bg-[#EAF2FC]">
       {webglFailed ? (
         <FallbackHeroBackdrop />
       ) : (
@@ -554,13 +525,13 @@ export default function AmbulanceHeroScene({ scrollProgressRef }) {
           aria-label="Full-screen 3D environment showing a Golden Hour ambulance arriving at a hospital emergency entrance"
         />
       )}
-      {/* Subtle left-side contrast gradient so hero text stays crisp without covering the ambulance */}
+      {/* Soft pale-blue daylight gradient on left so navy hero copy stays crisp */}
       <div
-        className="absolute inset-0 bg-gradient-to-r from-[#040B1E]/85 via-[#040B1E]/40 to-transparent"
+        className="absolute inset-0 bg-gradient-to-r from-[#F3F8FD]/92 via-[#F3F8FD]/55 to-transparent"
         aria-hidden="true"
       />
       <div
-        className="absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-[#040B1E]/70 to-transparent"
+        className="absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-[#F3F8FD]/60 to-transparent"
         aria-hidden="true"
       />
     </div>
