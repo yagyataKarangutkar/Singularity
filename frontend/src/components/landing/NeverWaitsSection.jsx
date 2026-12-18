@@ -2,7 +2,6 @@ import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } fro
 import { Link } from 'react-router-dom';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { useGSAP } from '@gsap/react';
 import { ArrowRight, Check, CheckCircle2, PhoneCall, Route, ShieldAlert } from 'lucide-react';
 import sealinkPhoto from '../../assets/ambulance-sealink.webp';
 import hospitalEdPhoto from '../../assets/hospital-ed-ready.jpg';
@@ -12,7 +11,7 @@ import { useStore } from '../../store/index.js';
 import AnimatedContent from '../reactbits/AnimatedContent.jsx';
 import BlurText from '../reactbits/BlurText.jsx';
 
-gsap.registerPlugin(ScrollTrigger, useGSAP);
+gsap.registerPlugin(ScrollTrigger);
 
 const LazyPlanBRealRouteCard = lazy(() => import('./PlanBRealRouteCard.jsx'));
 
@@ -189,8 +188,8 @@ export default function NeverWaitsSection() {
     [prefersReducedMotion]
   );
 
-  useGSAP(
-    () => {
+  useEffect(() => {
+    const ctx = gsap.context(() => {
       const mm = gsap.matchMedia();
 
       mm.add('(min-width: 1024px) and (prefers-reduced-motion: no-preference)', () => {
@@ -406,9 +405,10 @@ export default function NeverWaitsSection() {
       });
 
       return () => mm.revert();
-    },
-    { scope: sectionRef, dependencies: [isDesktopViewport] }
-  );
+    }, sectionRef);
+
+    return () => ctx.revert();
+  }, [isDesktopViewport]);
 
   const visibleDesktopStage = prefersReducedMotion ? reducedDesktopStage : scrollStage;
 
