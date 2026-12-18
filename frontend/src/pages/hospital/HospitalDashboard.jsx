@@ -103,16 +103,16 @@ export default function HospitalDashboard() {
           </p>
         </div>
 
-        <div className="flex items-center gap-2 rounded-2xl border border-[#DDD5CA] bg-[#FFFCF7] px-3.5 py-2 shadow-[0_6px_20px_rgba(23,23,23,0.04)]">
-          <Building2 className="h-4 w-4 text-[#E8590C]" />
-          <label htmlFor="hospital-picker" className="text-xs font-semibold text-[#65615B]">
+        <div className="flex w-full min-w-0 items-center gap-2 rounded-2xl border border-[#DDD5CA] bg-[#FFFCF7] px-3.5 py-2 shadow-[0_6px_20px_rgba(23,23,23,0.04)] sm:w-auto sm:max-w-xs md:max-w-sm">
+          <Building2 className="h-4 w-4 shrink-0 text-[#E8590C]" />
+          <label htmlFor="hospital-picker" className="shrink-0 text-xs font-semibold text-[#65615B]">
             Viewing:
           </label>
           <select
             id="hospital-picker"
             value={selectedId}
             onChange={(e) => setSelectedId(e.target.value)}
-            className="bg-transparent text-sm font-semibold text-[#171717] focus:outline-none"
+            className="min-w-0 flex-1 truncate bg-transparent text-sm font-semibold text-[#171717] focus:outline-none"
           >
             {hospitals.map((h) => (
               <option key={h.id} value={h.id}>
@@ -171,17 +171,17 @@ export default function HospitalDashboard() {
             <button
               type="button"
               onClick={() => hospitalRespond('ready')}
-              className="rounded-xl bg-[#E8590C] px-6 py-3 text-sm font-semibold text-[#FFFCF7] shadow-sm transition hover:bg-[#C94C0B]"
+              className="w-full rounded-xl bg-[#E8590C] px-6 py-3 text-sm font-semibold text-[#FFFCF7] shadow-sm transition hover:bg-[#C94C0B] sm:w-auto"
             >
               Ready
             </button>
 
-            <div className="flex flex-wrap items-center gap-2">
+            <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
               <select
                 value={declineReason}
                 onChange={(e) => setDeclineReason(e.target.value)}
                 aria-label="Refusal reason"
-                className="rounded-xl border border-[#DDD5CA] bg-[#F6F1EA] px-3 py-2.5 text-xs text-[#171717]"
+                className="min-w-0 flex-1 rounded-xl border border-[#DDD5CA] bg-[#F6F1EA] px-3 py-2.5 text-xs text-[#171717] sm:flex-none"
               >
                 {DECLINE_REASONS.map((r) => (
                   <option key={r} value={r}>
@@ -192,7 +192,7 @@ export default function HospitalDashboard() {
               <button
                 type="button"
                 onClick={() => hospitalRespond('cant_take', declineReason)}
-                className="rounded-xl bg-[#B75B50] px-6 py-3 text-sm font-semibold text-[#FFFCF7] shadow-sm transition hover:opacity-90"
+                className="w-full rounded-xl bg-[#B75B50] px-6 py-3 text-sm font-semibold text-[#FFFCF7] shadow-sm transition hover:opacity-90 sm:w-auto"
               >
                 Can&apos;t take
               </button>
@@ -260,7 +260,7 @@ export default function HospitalDashboard() {
           <button
             type="button"
             onClick={handleRenew}
-            className="inline-flex items-center gap-2 rounded-xl bg-[#E8590C] px-4 py-2.5 text-sm font-semibold text-[#FFFCF7] shadow-sm transition hover:bg-[#C94C0B]"
+            className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#E8590C] px-4 py-2.5 text-sm font-semibold text-[#FFFCF7] shadow-sm transition hover:bg-[#C94C0B] sm:w-auto"
           >
             <RefreshCw className="h-4 w-4" />
             Confirm all / Renew

@@ -62,7 +62,7 @@ export default function HospitalCard({
           <p className="text-xs text-[#65615B]">{hospital.area}</p>
         </div>
 
-        <div className="text-right">
+        <div className="text-left sm:text-right">
           <div className="font-display text-3xl font-bold text-[#171717]">
             {hospital.expectedMinutes}
             <span className="ml-1 text-sm font-medium text-[#858078]">min</span>
@@ -83,7 +83,7 @@ export default function HospitalCard({
           <span className="font-semibold text-[#171717]">{readyPct}% ready</span>
         </div>
         {!stabiliseMode && (
-          <div className="text-[#65615B]">Door-to-care {hospital.d} min</div>
+          <div className="col-span-2 text-[#65615B] sm:col-span-1">Door-to-care {hospital.d} min</div>
         )}
       </div>
 
@@ -116,7 +116,7 @@ export default function HospitalCard({
           <button
             type="button"
             onClick={onConfirmAndAlert}
-            className="rounded-xl bg-[#E8590C] px-4 py-2.5 text-sm font-semibold text-[#FFFCF7] shadow-sm transition hover:bg-[#C94C0B] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E8590C]/40"
+            className="w-full rounded-xl bg-[#E8590C] px-4 py-2.5 text-sm font-semibold text-[#FFFCF7] shadow-sm transition hover:bg-[#C94C0B] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E8590C]/40 sm:w-auto"
           >
             Go to Plan A + send pre-alert
           </button>
@@ -126,7 +126,7 @@ export default function HospitalCard({
           <button
             type="button"
             onClick={() => setShowOverride((prev) => !prev)}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-[#DDD5CA] bg-[#FFFCF7] px-3.5 py-2 text-xs font-medium text-[#171717] transition hover:bg-[#EAE4DA]"
+            className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl border border-[#DDD5CA] bg-[#FFFCF7] px-3.5 py-2 text-xs font-medium text-[#171717] transition hover:bg-[#EAE4DA] sm:w-auto"
           >
             <ShieldAlert className="h-3.5 w-3.5 text-[#65615B]" />
             {isPlanA ? 'Override' : 'Select as Plan A'}
@@ -140,7 +140,7 @@ export default function HospitalCard({
             value={reasonCode}
             onChange={(e) => setReasonCode(e.target.value)}
             aria-label="Override reason"
-            className="rounded-lg border border-[#DDD5CA] bg-[#FFFCF7] px-2.5 py-1.5 text-xs text-[#171717]"
+            className="w-full min-w-0 rounded-lg border border-[#DDD5CA] bg-[#FFFCF7] px-2.5 py-1.5 text-xs text-[#171717] sm:w-auto"
           >
             {OVERRIDE_REASONS.map((r) => (
               <option key={r.code} value={r.code}>

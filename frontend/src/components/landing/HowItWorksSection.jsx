@@ -95,7 +95,7 @@ export default function HowItWorksSection() {
             <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#E8590C]">
               How it works
             </p>
-            <h2 className="font-display text-[clamp(36px,4.5vw,60px)] font-bold uppercase leading-[1.0] tracking-[-0.02em] text-[#171717]">
+            <h2 className="font-display text-[clamp(30px,4.5vw,60px)] font-bold uppercase leading-[1.0] tracking-[-0.02em] text-[#171717]">
               <SplitText
                 text={'THREE DECISIONS.\nONE BETTER DESTINATION.'}
                 triggerOnScroll
@@ -139,7 +139,7 @@ export default function HowItWorksSection() {
 
         {/* Right real Mumbai OSRM map visual */}
         <div className="lg:col-span-6">
-          <div className="gh-clip-reveal relative h-[360px] w-full overflow-hidden rounded-[24px] border border-[#DDD5CA] bg-[#FFFCF7] shadow-[0_20px_50px_rgba(23,23,23,0.08)] sm:h-[420px]">
+          <div className="gh-clip-reveal relative h-[320px] w-full overflow-hidden rounded-[24px] border border-[#DDD5CA] bg-[#FFFCF7] shadow-[0_20px_50px_rgba(23,23,23,0.08)] sm:h-[420px]">
             <Suspense
               fallback={
                 <div className="flex h-full w-full items-center justify-center bg-[#EAE4DA] text-xs font-medium text-[#65615B]">

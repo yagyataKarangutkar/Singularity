@@ -107,12 +107,12 @@ export default function SimulationPage() {
           </span>
         </div>
 
-        <div className="grid divide-y divide-[#DDD5CA] border-t border-[#DDD5CA] pt-6 sm:grid-cols-3 sm:divide-x sm:divide-y-0">
-          <div className="pb-5 sm:pb-0 sm:pr-6">
+        <div className="grid divide-y divide-[#DDD5CA] border-t border-[#DDD5CA] pt-6 md:grid-cols-3 md:divide-x md:divide-y-0">
+          <div className="pb-5 md:pb-0 md:pr-6">
             <p className="text-xs font-medium uppercase tracking-wider text-[#858078]">
               Average time saved
             </p>
-            <p className="mt-2 font-display text-4xl font-bold tracking-tight text-[#E8590C]">
+            <p className="mt-2 font-display text-3xl font-bold tracking-tight text-[#E8590C] lg:text-4xl">
               -<CountUp to={avgDelta} duration={900} /> min
             </p>
             <p className="mt-1.5 text-sm text-[#65615B]">
@@ -120,11 +120,11 @@ export default function SimulationPage() {
             </p>
           </div>
 
-          <div className="py-5 sm:px-6 sm:py-0">
+          <div className="py-5 md:px-6 md:py-0">
             <p className="text-xs font-medium uppercase tracking-wider text-[#858078]">
               Second transfers
             </p>
-            <p className="mt-2 font-display text-4xl font-bold tracking-tight text-[#171717]">
+            <p className="mt-2 font-display text-3xl font-bold tracking-tight text-[#171717] lg:text-4xl">
               {nearest.secondTransferPct}% → {ours.secondTransferPct}%
             </p>
             <p className="mt-1.5 text-sm text-[#65615B]">
@@ -132,11 +132,11 @@ export default function SimulationPage() {
             </p>
           </div>
 
-          <div className="pt-5 sm:pl-6 sm:pt-0">
+          <div className="pt-5 md:pl-6 md:pt-0">
             <p className="text-xs font-medium uppercase tracking-wider text-[#858078]">
               Dataset sample size
             </p>
-            <p className="mt-2 font-display text-4xl font-bold tracking-tight text-[#171717]">
+            <p className="mt-2 font-display text-3xl font-bold tracking-tight text-[#171717] lg:text-4xl">
               <CountUp to={runs} duration={900} />
             </p>
             <p className="mt-1.5 text-sm text-[#65615B]">
@@ -166,7 +166,7 @@ export default function SimulationPage() {
             </div>
           </div>
 
-          <div className="mt-5 h-64 w-full">
+          <div className="mt-5 h-56 w-full sm:h-64">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={timeComparisonData} barSize={56}>
                 <CartesianGrid strokeDasharray="3 3" stroke="#E5DED4" vertical={false} />
@@ -214,7 +214,7 @@ export default function SimulationPage() {
             </div>
           </div>
 
-          <div className="mt-5 h-64 w-full">
+          <div className="mt-5 h-56 w-full sm:h-64">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={transferComparisonData} barSize={56}>
                 <CartesianGrid strokeDasharray="3 3" stroke="#E5DED4" vertical={false} />
@@ -251,7 +251,7 @@ export default function SimulationPage() {
           Expected time to treatment by hour of day ({label})
         </h2>
         <p className="mt-1 text-xs text-[#65615B]">Monsoon evening peak comparison</p>
-        <div className="mt-5 h-72 w-full">
+        <div className="mt-5 h-64 w-full sm:h-72">
           <ResponsiveContainer width="100%" height="100%">
             <LineChart data={byHour}>
               <CartesianGrid strokeDasharray="3 3" stroke="#E5DED4" vertical={false} />

@@ -485,7 +485,7 @@ export default function NeverWaitsSection() {
                       </span>
                     </div>
 
-                    <h2 className="font-display text-[clamp(40px,4.3vw,64px)] font-bold uppercase leading-[0.95] tracking-[-0.03em] text-[#171717]">
+                    <h2 className="font-display text-[clamp(32px,4.1vw,62px)] font-bold uppercase leading-[0.95] tracking-[-0.03em] text-[#171717]">
                       {stage.headlineLines.map((line) => (
                         <span key={line} className="block overflow-hidden">
                           <span className="nw-headline-line nw-stagger-line block">

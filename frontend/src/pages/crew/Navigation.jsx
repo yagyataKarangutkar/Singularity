@@ -312,7 +312,7 @@ export default function Navigation() {
           <button
             type="button"
             onClick={() => handleSwitchToPlanB('hospital_declined')}
-            className="rounded-xl bg-[#B75B50] px-4 py-2 text-sm font-semibold text-[#FFFCF7] shadow-sm transition hover:opacity-90"
+            className="w-full rounded-xl bg-[#B75B50] px-4 py-2 text-sm font-semibold text-[#FFFCF7] shadow-sm transition hover:opacity-90 sm:w-auto"
           >
             Switch to Plan B ({planB?.area || 'backup'})
           </button>
@@ -443,7 +443,7 @@ export default function Navigation() {
                     key={s.stage}
                     type="button"
                     onClick={() => sendPreAlert(s.stage)}
-                    className={`rounded-lg px-2 py-1.5 text-xs font-medium transition ${
+                    className={`rounded-lg px-1.5 py-2 text-[11px] font-medium transition sm:px-2 sm:text-xs ${
                       active
                         ? 'bg-[#E8590C] text-[#FFFCF7]'
                         : 'bg-[#EAE4DA]/65 text-[#65615B] hover:bg-[#F8E5D9] hover:text-[#E8590C]'
@@ -476,7 +476,7 @@ export default function Navigation() {
               <button
                 type="button"
                 onClick={() => setShowRefusePicker((prev) => !prev)}
-                className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-[#B75B50] px-4 py-2.5 text-sm font-semibold text-[#FFFCF7] shadow-sm transition hover:opacity-90"
+                className="inline-flex min-w-[130px] flex-1 items-center justify-center gap-1.5 rounded-xl bg-[#B75B50] px-4 py-2.5 text-sm font-semibold text-[#FFFCF7] shadow-sm transition hover:opacity-90"
               >
                 <ShieldAlert className="h-4 w-4" />
                 Refused
@@ -489,7 +489,7 @@ export default function Navigation() {
                   setBlockedStepIdx(Math.floor(blockCandidateSteps.length / 2));
                   setShowBlockPicker((prev) => !prev);
                 }}
-                className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-[#DDD5CA] bg-[#FFFCF7] px-3.5 py-2.5 text-xs font-medium text-[#171717] transition hover:bg-[#EAE4DA]"
+                className="inline-flex min-w-[140px] flex-1 items-center justify-center gap-1.5 rounded-xl border border-[#DDD5CA] bg-[#FFFCF7] px-3.5 py-2.5 text-xs font-medium text-[#171717] transition hover:bg-[#EAE4DA] sm:flex-none"
               >
                 <Route className="h-3.5 w-3.5 text-[#65615B]" />
                 Road blocked here

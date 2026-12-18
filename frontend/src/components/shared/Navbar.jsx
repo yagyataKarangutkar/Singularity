@@ -190,7 +190,7 @@ export default function Navbar() {
           : 'h-[78px] border-[#DDD5CA]/60 bg-[#F6F1EA]'
       } text-[#171717]`}
     >
-      <div className="mx-auto flex h-full max-w-[1400px] items-center justify-between gap-6 px-6 lg:px-10">
+      <div className="mx-auto flex h-full max-w-[1400px] items-center justify-between gap-4 px-5 sm:px-6 lg:gap-6 lg:px-8 xl:px-10">
         {/* LEFT — Single-line Golden Hour logo */}
         <Link
           to="/"
@@ -201,7 +201,7 @@ export default function Navbar() {
         </Link>
 
         {/* CENTRE — Main 4 navigation links on one line */}
-        <nav aria-label="Primary navigation" className="hidden items-center gap-8 lg:flex">
+        <nav aria-label="Primary navigation" className="hidden items-center gap-5 lg:flex xl:gap-8">
           {NAV_LINKS.map((link) => {
             const active = isNavActive(link);
             return (
@@ -225,7 +225,7 @@ export default function Navbar() {
         </nav>
 
         {/* RIGHT — Explore Roles dropdown (omitted on /login), Simulated Data indicator, Sign in */}
-        <div className="hidden shrink-0 items-center gap-5 lg:flex">
+        <div className="hidden shrink-0 items-center gap-3 lg:flex xl:gap-5">
           {!isLogin && (
             <div ref={dropdownRef} className="relative">
               <button

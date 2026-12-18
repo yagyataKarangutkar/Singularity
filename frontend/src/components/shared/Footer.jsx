@@ -25,9 +25,9 @@ export default function Footer() {
       <footer className="border-t border-[#292825] bg-[#171717] text-[#FFFCF7]">
         <div className="mx-auto max-w-[1400px] px-6 pb-8 pt-14 lg:px-10 lg:pt-16">
           {/* Main editorial footer grid */}
-          <div className="grid gap-10 pb-12 lg:grid-cols-12 lg:gap-8">
+          <div className="grid gap-10 pb-12 sm:grid-cols-2 lg:grid-cols-12 lg:gap-8">
             {/* Brand & summary */}
-            <div className="space-y-4 lg:col-span-5">
+            <div className="space-y-4 sm:col-span-2 lg:col-span-5">
               <div className="flex flex-wrap items-center gap-3">
                 <Link
                   to="/"
@@ -54,7 +54,7 @@ export default function Footer() {
             </div>
 
             {/* Platform navigation */}
-            <div className="space-y-3 lg:col-span-2">
+            <div className="space-y-3 sm:col-span-1 lg:col-span-2">
               <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#858078]">
                 Platform
               </p>
@@ -73,7 +73,7 @@ export default function Footer() {
             </div>
 
             {/* Role workflows */}
-            <div className="space-y-3 lg:col-span-2">
+            <div className="space-y-3 sm:col-span-1 lg:col-span-2">
               <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#858078]">
                 Workflows
               </p>
@@ -92,7 +92,7 @@ export default function Footer() {
             </div>
 
             {/* Data honesty & audit modal trigger */}
-            <div className="space-y-3 lg:col-span-3">
+            <div className="space-y-3 sm:col-span-2 lg:col-span-3">
               <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#858078]">
                 Prototype Transparency
               </p>
@@ -116,7 +116,7 @@ export default function Footer() {
             <p>
               Golden Hour · Expected-time emergency routing prototype · Not for live clinical dispatch.
             </p>
-            <p className="font-mono text-[11px] text-[#858078]">
+            <p className="break-words font-mono text-[11px] text-[#858078]">
               E[T] = ETA(P80) + p·D + (1 − p)·(R + backup)
             </p>
           </div>

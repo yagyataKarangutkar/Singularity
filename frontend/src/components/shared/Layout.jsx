@@ -7,9 +7,9 @@ export default function Layout({ children }) {
   const isLanding = pathname === '/';
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F6F1EA] text-[#171717]">
+    <div className="flex min-h-screen flex-col overflow-x-clip bg-[#F6F1EA] text-[#171717]">
       <Navbar />
-      <main className={isLanding ? 'flex-1' : 'mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6'}>
+      <main className={isLanding ? 'flex-1' : 'mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-6 sm:py-8'}>
         {children}
       </main>
       <Footer />

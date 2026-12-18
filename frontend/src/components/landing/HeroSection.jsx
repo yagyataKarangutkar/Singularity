@@ -47,21 +47,21 @@ export default function HeroSection({ scrollProgressRef }) {
   };
 
   return (
-    <section className="gh-hero-section relative flex min-h-[calc(100svh-78px)] w-full items-center overflow-hidden bg-[#F6F1EA] text-[#171717]">
+    <section className="gh-hero-section relative flex min-h-[calc(100svh-72px)] w-full items-start overflow-hidden bg-[#F6F1EA] pb-56 pt-10 text-[#171717] sm:pb-64 sm:pt-14 lg:min-h-[calc(100svh-78px)] lg:items-center lg:py-20">
       {/* Seamless full-viewport warm-ivory daylight 3D ambulance arrival animation */}
       <Suspense fallback={<div className="absolute inset-0 bg-[#F6F1EA]" aria-hidden="true" />}>
         <LazyAmbulanceHeroScene scrollProgressRef={scrollProgressRef} />
       </Suspense>
 
-      <div className="relative z-10 mx-auto w-full max-w-[1400px] px-6 py-14 lg:px-10 lg:py-20">
-        <div className="max-w-xl space-y-6">
-          <div className="gh-hero-fade inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-[#65615B]">
-            <span className="h-2 w-2 rounded-full bg-[#E8590C]" />
-            <MapPin className="h-3.5 w-3.5 text-[#E8590C]" />
+      <div className="relative z-10 mx-auto w-full max-w-[1400px] px-5 sm:px-6 lg:px-8 xl:px-10">
+        <div className="max-w-xl space-y-5 sm:space-y-6">
+          <div className="gh-hero-fade inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-[#65615B] sm:text-xs sm:tracking-[0.14em]">
+            <span className="h-2 w-2 shrink-0 rounded-full bg-[#E8590C]" />
+            <MapPin className="h-3.5 w-3.5 shrink-0 text-[#E8590C]" />
             <span>Mumbai, India · Emergency Response Prototype</span>
           </div>
 
-          <h1 className="font-display text-[clamp(44px,5.6vw,82px)] font-bold uppercase leading-[0.95] tracking-[-0.03em] text-[#171717]">
+          <h1 className="font-display text-[clamp(36px,9.2vw,82px)] font-bold uppercase leading-[0.95] tracking-[-0.03em] text-[#171717] lg:text-[clamp(52px,5.6vw,82px)]">
             <SplitText
               text={'WHEN EVERY\nSECOND COUNTS.'}
               highlightWord="SECOND"
@@ -77,11 +77,11 @@ export default function HeroSection({ scrollProgressRef }) {
           </p>
 
           {/* Balanced CTA hierarchy on light ivory canvas */}
-          <div className="gh-hero-fade flex flex-wrap items-center gap-3 pt-1">
+          <div className="gh-hero-fade flex flex-wrap items-center gap-2.5 pt-1 sm:gap-3">
             <MagneticButton
               type="button"
               onClick={() => navigate('/simulation')}
-              className="inline-flex items-center gap-2 rounded-full bg-[#E8590C] px-6 py-3.5 text-sm font-semibold text-[#FFFCF7] shadow-[0_8px_20px_rgba(232,89,12,0.18)] transition hover:bg-[#C94C0B] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E8590C]"
+              className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#E8590C] px-6 py-3.5 text-sm font-semibold text-[#FFFCF7] shadow-[0_8px_20px_rgba(232,89,12,0.18)] transition hover:bg-[#C94C0B] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E8590C] sm:w-auto"
             >
               <span>Explore Simulation</span>
               <ArrowRight className="h-4 w-4" />
@@ -90,7 +90,7 @@ export default function HeroSection({ scrollProgressRef }) {
             <button
               type="button"
               onClick={scrollToHowItWorks}
-              className="inline-flex items-center gap-2 rounded-full border border-[#DDD5CA] bg-[#FFFCF7]/95 px-6 py-3.5 text-sm font-semibold text-[#171717] transition hover:bg-[#EAE4DA]"
+              className="inline-flex flex-1 items-center justify-center gap-2 rounded-full border border-[#DDD5CA] bg-[#FFFCF7]/95 px-5 py-3 text-xs font-semibold text-[#171717] transition hover:bg-[#EAE4DA] sm:flex-none sm:px-6 sm:py-3.5 sm:text-sm"
             >
               Discover How It Works
             </button>
@@ -98,10 +98,10 @@ export default function HeroSection({ scrollProgressRef }) {
             <button
               type="button"
               onClick={() => setFormOpen((prev) => !prev)}
-              className="inline-flex items-center gap-1.5 rounded-full border border-[#DDD5CA] bg-[#FFFCF7]/90 px-4 py-3 text-xs font-semibold text-[#65615B] transition hover:border-[#171717]/40 hover:bg-[#EAE4DA]/70 hover:text-[#171717]"
+              className="inline-flex items-center justify-center gap-1.5 rounded-full border border-[#DDD5CA] bg-[#FFFCF7]/90 px-4 py-3 text-xs font-semibold text-[#65615B] transition hover:border-[#171717]/40 hover:bg-[#EAE4DA]/70 hover:text-[#171717]"
             >
               <SlidersHorizontal className="h-3.5 w-3.5 text-[#E8590C]" />
-              {formOpen ? 'Hide routing form' : 'Test live route'}
+              {formOpen ? 'Hide form' : 'Test live route'}
             </button>
           </div>
 

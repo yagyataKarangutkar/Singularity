@@ -57,7 +57,7 @@ export default function MapView({
   const planBRoute = getRoadCoordinates(planBId);
 
   return (
-    <div className="h-[420px] w-full overflow-hidden rounded-2xl border border-[#DDD5CA] bg-[#FFFCF7] shadow-[0_6px_20px_rgba(23,23,23,0.04)] lg:h-[540px]">
+    <div className="h-[340px] w-full overflow-hidden rounded-2xl border border-[#DDD5CA] bg-[#FFFCF7] shadow-[0_6px_20px_rgba(23,23,23,0.04)] sm:h-[420px] lg:h-[540px]">
       <MapContainer center={center} zoom={13} scrollWheelZoom className="z-0 h-full w-full">
         <TileLayer
           attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'

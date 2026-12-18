@@ -105,7 +105,7 @@ export default function DispatchPage() {
       <div className="overflow-x-auto rounded-2xl border border-[#DDD5CA] bg-[#FFFCF7] shadow-[0_6px_20px_rgba(23,23,23,0.04)]">
         <table className="w-full text-left text-sm">
           <thead className="border-b border-[#DDD5CA] bg-[#EAE4DA]/65 text-xs uppercase text-[#65615B]">
-            <tr>
+            <tr className="whitespace-nowrap">
               <th className="px-4 py-3 font-semibold">Case</th>
               <th className="px-4 py-3 font-semibold">Condition</th>
               <th className="px-4 py-3 font-semibold">Pickup Area</th>
@@ -118,17 +118,17 @@ export default function DispatchPage() {
           <tbody className="divide-y divide-[#DDD5CA]">
             {liveRows.map((row) => (
               <tr key={row.id} className={row.isDemo ? 'bg-[#F8E5D9]/35' : ''}>
-                <td className="px-4 py-3 font-semibold text-[#171717]">
+                <td className="whitespace-nowrap px-4 py-3 font-semibold text-[#171717]">
                   {row.isDemo ? 'Active Demo' : row.id}
                 </td>
-                <td className="px-4 py-3 text-xs font-semibold text-[#E8590C]">
+                <td className="whitespace-nowrap px-4 py-3 text-xs font-semibold text-[#E8590C]">
                   {row.conditionCode.replace('_', ' ')}
                 </td>
-                <td className="px-4 py-3 text-[#65615B]">{row.area}</td>
+                <td className="whitespace-nowrap px-4 py-3 text-[#65615B]">{row.area}</td>
                 <td className="px-4 py-3 text-[#171717]">{row.hospitalName}</td>
-                <td className="px-4 py-3 font-medium text-[#171717]">{row.etaMin} min</td>
+                <td className="whitespace-nowrap px-4 py-3 font-medium text-[#171717]">{row.etaMin} min</td>
                 <td className="px-4 py-3 text-xs font-medium text-[#65615B]">{row.status}</td>
-                <td className="px-4 py-3">
+                <td className="whitespace-nowrap px-4 py-3">
                   <span
                     className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${
                       row.refusals >= 2

@@ -521,9 +521,17 @@ export default function AmbulanceHeroScene({ scrollProgressRef }) {
           aria-label="Light daylight 3D scene showing a Golden Hour ambulance arriving at a Mumbai hospital entrance"
         />
       )}
-      {/* Left warm ivory scrim so ink-black typography stays razor sharp over the moving 3D scene */}
+      {/* Mobile vertical fade keeping upper text readable above 3D scene; Desktop left fade */}
       <div
-        className="absolute inset-0"
+        className="absolute inset-0 lg:hidden"
+        style={{
+          background:
+            'linear-gradient(180deg, rgba(246,241,234,0.95) 0%, rgba(246,241,234,0.82) 45%, rgba(246,241,234,0.12) 72%, rgba(246,241,234,0.0) 100%)',
+        }}
+        aria-hidden="true"
+      />
+      <div
+        className="hidden lg:block lg:absolute lg:inset-0"
         style={{
           background:
             'linear-gradient(90deg, rgba(246,241,234,0.96) 0%, rgba(246,241,234,0.78) 38%, rgba(246,241,234,0.0) 64%)',

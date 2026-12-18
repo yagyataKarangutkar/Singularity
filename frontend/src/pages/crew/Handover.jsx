@@ -174,7 +174,7 @@ export default function Handover() {
         <button
           type="button"
           onClick={handleReset}
-          className="inline-flex items-center gap-2 rounded-xl border border-[#DDD5CA] bg-[#FFFCF7] px-5 py-2.5 text-sm font-semibold text-[#171717] shadow-[0_4px_12px_rgba(23,23,23,0.03)] transition hover:bg-[#EAE4DA] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E8590C]"
+          className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-[#DDD5CA] bg-[#FFFCF7] px-5 py-2.5 text-sm font-semibold text-[#171717] shadow-[0_4px_12px_rgba(23,23,23,0.03)] transition hover:bg-[#EAE4DA] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E8590C] sm:w-auto"
         >
           <RotateCcw className="h-4 w-4" />
           Start new demo

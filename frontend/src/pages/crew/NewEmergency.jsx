@@ -216,7 +216,7 @@ export default function NewEmergency() {
         <div className="pt-2">
           <button
             type="submit"
-            className="rounded-xl bg-[#E8590C] px-6 py-3 text-sm font-semibold text-[#FFFCF7] shadow-sm transition hover:bg-[#C94C0B] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E8590C]/40"
+            className="w-full rounded-xl bg-[#E8590C] px-6 py-3 text-sm font-semibold text-[#FFFCF7] shadow-sm transition hover:bg-[#C94C0B] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E8590C]/40 sm:w-auto"
           >
             Find hospital
           </button>

@@ -32,9 +32,9 @@ export default function FamilyPage() {
         <div className="space-y-4">
           <div className="flex items-start gap-3 rounded-xl bg-[#EAE4DA]/65 p-4">
             <Building2 className="mt-0.5 h-5 w-5 shrink-0 text-[#E8590C]" />
-            <div>
+            <div className="min-w-0">
               <p className="text-xs font-medium text-[#65615B]">Destination hospital</p>
-              <p className="font-display text-lg font-bold text-[#171717]">
+              <p className="break-words font-display text-lg font-bold text-[#171717]">
                 {targetHospital?.name}
               </p>
               <p className="text-xs text-[#65615B]">{targetHospital?.area}</p>

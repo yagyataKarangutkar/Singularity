@@ -100,7 +100,7 @@ export default function ProblemSection() {
                 </p>
               </div>
 
-              <div className="text-right">
+              <div className="text-left sm:text-right">
                 <p className="font-display text-4xl font-bold tracking-tight text-[#171717] sm:text-5xl">
                   <CountUp to={planA.expectedMinutes} decimals={1} />{' '}
                   <span className="text-base font-medium text-[#858078]">min</span>
@@ -157,7 +157,7 @@ export default function ProblemSection() {
                 </p>
               </div>
 
-              <div className="text-right">
+              <div className="text-left sm:text-right">
                 <p className="font-display text-4xl font-bold tracking-tight text-[#65615B] sm:text-5xl">
                   <CountUp to={nearest.expectedMinutes} decimals={1} />{' '}
                   <span className="text-base font-medium text-[#858078]">min</span>
