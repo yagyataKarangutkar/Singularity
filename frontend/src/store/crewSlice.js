@@ -3,6 +3,7 @@ import readinessData from '../data/readiness.json' with { type: 'json' };
 import scenariosData from '../data/scenarios.json' with { type: 'json' };
 import floodsData from '../data/floods.json' with { type: 'json' };
 import { rankHospitals, pickPlanB } from '../engine/ranking.js';
+import { snapHazardToRoute } from '../services/osrmRouting.js';
 import {
   DEFAULT_SILENCE_TIMEOUT_MS,
   cancelAllSilenceTimers,
@@ -108,6 +109,7 @@ export const createCrewSlice = (set, get) => {
     outcomeLog: [],
     reservations: [],
     roadHazards: [],
+    activeRoutes: {},
     handoverSubmitted: false,
     routeNotice: null,
 
@@ -134,6 +136,7 @@ export const createCrewSlice = (set, get) => {
         overrideLog: [],
         reservations: [],
         roadHazards: [],
+        activeRoutes: {},
         handoverSubmitted: false,
         routeNotice: null,
         dispatcherTakeover: null,
@@ -322,29 +325,58 @@ export const createCrewSlice = (set, get) => {
       });
     },
 
-    reportRoadBlockage: ({ label, affectsHospitalId, delayMin = 12 } = {}) => {
-      const { emergency, planAId, ranking, roadHazards, incidentEvents = [] } = get();
+    setHospitalRoute: (hospitalId, routeData) => {
+      if (!hospitalId) return;
+      const { activeRoutes } = get();
+      set({
+        activeRoutes: {
+          ...activeRoutes,
+          [hospitalId]: { ...routeData, error: null, loading: false },
+        },
+      });
+    },
+
+    setHospitalRouteError: (hospitalId, errorMessage) => {
+      if (!hospitalId) return;
+      const { activeRoutes } = get();
+      set({
+        activeRoutes: {
+          ...activeRoutes,
+          [hospitalId]: {
+            ...activeRoutes[hospitalId],
+            coordinates: null,
+            steps: [],
+            loading: false,
+            error: errorMessage || 'Unable to fetch OSRM road route',
+          },
+        },
+      });
+    },
+
+    reportRoadBlockage: ({ label, affectsHospitalId, blockedPoint = null, delayMin = 12 } = {}) => {
+      const { emergency, planAId, ranking, roadHazards, activeRoutes, incidentEvents = [] } = get();
       if (!emergency) return null;
 
       const targetHospitalId = affectsHospitalId || planAId;
       if (!targetHospitalId) return null;
 
       const targetHosp = (hospitalsData.hospitals || []).find((h) => h.id === targetHospitalId);
-      const existingRoute = emergency.routes?.[targetHospitalId];
-      const polyline =
-        Array.isArray(existingRoute) && existingRoute.length >= 2
-          ? existingRoute
-          : targetHosp && emergency.location
-            ? [
-                [emergency.location.lat, emergency.location.lng],
-                [targetHosp.lat, targetHosp.lng],
-              ]
-            : null;
+      const osrmCoords = activeRoutes?.[targetHospitalId]?.coordinates || null;
+      const resolvedPoint =
+        blockedPoint ||
+        (Array.isArray(osrmCoords) && osrmCoords.length >= 2
+          ? osrmCoords[Math.floor(osrmCoords.length / 2)]
+          : null);
+
+      const polyline = resolvedPoint && osrmCoords
+        ? snapHazardToRoute({ blockedPoint: resolvedPoint }, osrmCoords)
+        : null;
 
       const hazard = {
         id: `hazard_${Date.now()}_${roadHazards.length + 1}`,
         label: label || `Simulated road blockage near ${targetHosp?.area || targetHospitalId}`,
         affects: [targetHospitalId],
+        blockedPoint: resolvedPoint,
         delayMin: Number(delayMin) || 12,
         polyline,
         active: true,
@@ -459,6 +491,7 @@ export const createCrewSlice = (set, get) => {
         outcomeLog: [],
         reservations: [],
         roadHazards: [],
+        activeRoutes: {},
         handoverSubmitted: false,
         routeNotice: null,
         dispatcherTakeover: null,
