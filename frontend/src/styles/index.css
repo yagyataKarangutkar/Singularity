@@ -3,26 +3,40 @@
 @import "lenis/dist/lenis.css";
 
 @theme {
+  /* Editorial Design System */
+  --color-ink: #0E0F12;
+  --color-charcoal: #191A1D;
+  --color-cream: #F6F1EA;
+  --color-sand: #EAE5DE;
+  --color-muted: #8A8D93;
+  --color-ember: #E8590C;
+
+  /* Preserved Operational Tokens (for crew, hospital, dispatch, simulation pages) */
   --color-brand: #3765E0;
   --color-teal: #22D3CF;
-  --color-soft: #F3F8FD;
-  --color-navy: #020B22;
+  --color-soft: #F6F1EA;
+  --color-navy: #0E0F12;
   --color-alert: #F0605D;
   --color-stale: #F5A524;
   --color-ok: #16A34A;
 
-  --font-display: "Poppins", ui-sans-serif, system-ui, sans-serif;
-  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "DM Sans", "Inter", ui-sans-serif, system-ui, sans-serif;
 
   --radius-xl2: 1rem;
-  --shadow-card: 0 8px 24px rgba(2, 11, 34, 0.06);
+  --shadow-card: 0 8px 24px rgba(14, 15, 18, 0.06);
 }
 
 @layer base {
+  html {
+    background-color: #F6F1EA;
+    color: #0E0F12;
+  }
+
   body {
     font-family: var(--font-sans);
-    background-color: var(--color-soft);
-    color: var(--color-navy);
+    background-color: var(--color-cream);
+    color: var(--color-ink);
   }
 
   h1, h2, h3, h4 {

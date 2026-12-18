@@ -1,57 +1,53 @@
 import { useEffect } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { useGSAP } from '@gsap/react';
 import Lenis from 'lenis';
 
-gsap.registerPlugin(ScrollTrigger);
+gsap.registerPlugin(ScrollTrigger, useGSAP);
 
 /**
- * Synchronizes Lenis smooth scrolling with GSAP ScrollTrigger and provides
- * clean teardown on unmount / StrictMode double-mount.
+ * Global Lenis smooth-scrolling synchronized with GSAP ScrollTrigger + @gsap/react useGSAP.
  */
 export function useLenisGsap(rootRef, heroScrollRef) {
   useEffect(() => {
-    const rootEl = rootRef?.current;
-    if (!rootEl) return undefined;
-
     const prefersReducedMotion =
       typeof window !== 'undefined' &&
       window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
 
-    let lenis = null;
-    let rafCallback = null;
+    if (prefersReducedMotion) return undefined;
 
-    if (!prefersReducedMotion) {
-      lenis = new Lenis({
-        duration: 1.05,
-        easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
-        smoothWheel: true,
-        touchMultiplier: 1.2,
-      });
+    const lenis = new Lenis({
+      duration: 1.05,
+      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+      smoothWheel: true,
+      touchMultiplier: 1.15,
+    });
 
-      lenis.on('scroll', ScrollTrigger.update);
+    window.__ghLenis = lenis;
+    lenis.on('scroll', ScrollTrigger.update);
 
-      rafCallback = (time) => {
-        lenis.raf(time * 1000);
-      };
-      gsap.ticker.add(rafCallback);
-      gsap.ticker.lagSmoothing(0);
-    }
+    const rafCallback = (time) => {
+      lenis.raf(time * 1000);
+    };
+    gsap.ticker.add(rafCallback);
+    gsap.ticker.lagSmoothing(0);
 
-    const ctx = gsap.context(() => {
-      if (prefersReducedMotion) return;
+    return () => {
+      if (window.__ghLenis === lenis) {
+        delete window.__ghLenis;
+      }
+      gsap.ticker.remove(rafCallback);
+      lenis.destroy();
+    };
+  }, []);
 
-      // Hero staggered entrance
-      gsap.from('.gh-hero-stagger', {
-        y: 22,
-        opacity: 0,
-        duration: 0.75,
-        stagger: 0.1,
-        ease: 'power3.out',
-        clearProps: 'transform,opacity',
-      });
+  useGSAP(
+    () => {
+      const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
+      if (reduced) return;
 
-      // Gentle 3D camera parallax while scrolling out of hero
+      // Scroll progress tracker for subtle 3D camera parallax
       ScrollTrigger.create({
         trigger: '.gh-hero-section',
         start: 'top top',
@@ -64,73 +60,85 @@ export function useLenisGsap(rootRef, heroScrollRef) {
         },
       });
 
-      // Generic section reveals
-      gsap.utils.toArray('.gh-reveal').forEach((el) => {
+      // Hero staggered secondary content
+      gsap.from('.gh-hero-fade', {
+        y: 20,
+        opacity: 0,
+        duration: 0.75,
+        stagger: 0.1,
+        delay: 0.25,
+        ease: 'power3.out',
+        clearProps: 'transform,opacity',
+      });
+
+      // Clip-path editorial photo reveals
+      gsap.utils.toArray('.gh-clip-reveal').forEach((el) => {
         gsap.from(el, {
-          y: 26,
-          opacity: 0,
-          duration: 0.65,
-          ease: 'power2.out',
-          clearProps: 'transform,opacity',
+          clipPath: 'inset(10% 0% 10% 0% round 16px)',
+          opacity: 0.2,
+          duration: 0.9,
+          ease: 'power3.out',
+          clearProps: 'clipPath,opacity',
           scrollTrigger: {
             trigger: el,
-            start: 'top 84%',
+            start: 'top 82%',
             once: true,
           },
         });
       });
 
-      // How it works connecting progress line + 3 steps
-      gsap.from('.gh-step-line', {
-        scaleX: 0,
-        transformOrigin: 'left center',
-        duration: 0.85,
-        ease: 'power2.out',
-        scrollTrigger: {
-          trigger: '.gh-steps-wrap',
-          start: 'top 80%',
-          once: true,
-        },
+      // Subtle photo parallax inside sections
+      gsap.utils.toArray('.gh-parallax-img').forEach((el) => {
+        gsap.fromTo(
+          el,
+          { yPercent: -5 },
+          {
+            yPercent: 5,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: el.parentElement || el,
+              start: 'top bottom',
+              end: 'bottom top',
+              scrub: true,
+            },
+          }
+        );
       });
 
-      gsap.from('.gh-step-item', {
-        y: 20,
-        opacity: 0,
-        duration: 0.55,
-        stagger: 0.15,
-        ease: 'power2.out',
-        clearProps: 'transform,opacity',
-        scrollTrigger: {
-          trigger: '.gh-steps-wrap',
-          start: 'top 80%',
-          once: true,
-        },
+      // Staggered editorial blocks
+      gsap.utils.toArray('.gh-stagger-group').forEach((group) => {
+        const items = group.querySelectorAll('.gh-stagger-item');
+        if (!items.length) return;
+        gsap.from(items, {
+          y: 24,
+          opacity: 0,
+          duration: 0.65,
+          stagger: 0.12,
+          ease: 'power2.out',
+          clearProps: 'transform,opacity',
+          scrollTrigger: {
+            trigger: group,
+            start: 'top 82%',
+            once: true,
+          },
+        });
       });
 
-      // Staggered feature items
-      gsap.from('.gh-feature-item', {
-        y: 20,
-        opacity: 0,
-        duration: 0.55,
-        stagger: 0.1,
-        ease: 'power2.out',
-        clearProps: 'transform,opacity',
-        scrollTrigger: {
-          trigger: '.gh-features-grid',
-          start: 'top 82%',
-          once: true,
-        },
+      // Horizontal progress line draw
+      gsap.utils.toArray('.gh-draw-line').forEach((line) => {
+        gsap.from(line, {
+          scaleX: 0,
+          transformOrigin: 'left center',
+          duration: 0.9,
+          ease: 'power2.out',
+          scrollTrigger: {
+            trigger: line,
+            start: 'top 84%',
+            once: true,
+          },
+        });
       });
-    }, rootEl);
-
-    return () => {
-      ctx.revert();
-      if (rafCallback) {
-        gsap.ticker.remove(rafCallback);
-      }
-      if (lenis) {
-        lenis.destroy();
-      }
-    };
-  }, [rootRef, heroScrollRef]);
+    },
+    { scope: rootRef }
+  );
 }

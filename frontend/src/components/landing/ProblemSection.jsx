@@ -1,161 +1,197 @@
+import { useMemo } from 'react';
+import { Link } from 'react-router-dom';
+import { ArrowRight } from 'lucide-react';
+import hospitalsData from '../../data/hospitals.json';
+import readinessData from '../../data/readiness.json';
+import scenariosData from '../../data/scenarios.json';
+import floodsData from '../../data/floods.json';
+import { rankHospitals, pickPlanB } from '../../engine/ranking.js';
+import SplitText from '../reactbits/SplitText.jsx';
+import BlurText from '../reactbits/BlurText.jsx';
+import CountUp from '../reactbits/CountUp.jsx';
+import SimulatedBadge from '../shared/SimulatedBadge.jsx';
+
 export default function ProblemSection() {
+  const comparison = useMemo(() => {
+    const kurlaStemi = (scenariosData.scenarios || []).find((s) => s.id === 'kurla_stemi');
+    if (!kurlaStemi) return null;
+
+    const result = rankHospitals({
+      scenario: kurlaStemi,
+      hospitals: hospitalsData.hospitals,
+      readiness: readinessData.readiness,
+      floods: floodsData.floods,
+      reservations: [],
+    });
+
+    const planA = result.ranking[0];
+    const nearest = result.ranking.reduce(
+      (best, h) => (h.etaP80 < best.etaP80 ? h : best),
+      result.ranking[0]
+    );
+    const planB = planA ? pickPlanB(result, planA.hospitalId) : null;
+    const shatabdi = (hospitalsData.hospitals || []).find(
+      (h) => h.id === 'h_govandi_shatabdi'
+    );
+
+    return { planA, nearest, planB, shatabdi };
+  }, []);
+
+  if (!comparison?.planA || !comparison?.nearest) return null;
+
+  const { planA, nearest, planB, shatabdi } = comparison;
+  const saved = (nearest.expectedMinutes - planA.expectedMinutes).toFixed(1);
+
   return (
-    <section className="gh-reveal bg-white py-20 sm:py-28">
-      <div className="mx-auto max-w-6xl px-4 space-y-12">
-        <div className="grid gap-6 lg:grid-cols-12 lg:items-end">
-          <div className="space-y-3 lg:col-span-7">
-            <p className="text-xs font-semibold uppercase tracking-widest text-brand">
-              The problem with distance-only routing
-            </p>
-            <h2 className="font-display text-3xl font-bold tracking-tight text-navy sm:text-4xl">
-              <span className="relative inline-block">
-                <span className="absolute -left-2 top-1.5 h-3 w-3 rounded-full bg-alert/35" />
-                <span className="relative">The</span>
-              </span>{' '}
-              nearest hospital isn&apos;t always the right one.
-            </h2>
+    <section className="bg-[#F6F1EA] py-24 text-[#0E0F12] sm:py-32">
+      <div className="mx-auto grid max-w-6xl gap-14 px-5 lg:grid-cols-12 lg:items-start">
+        {/* Left editorial thesis */}
+        <div className="space-y-6 lg:col-span-5">
+          <div className="flex items-center gap-3">
+            <span className="text-xs font-semibold uppercase tracking-[0.14em] text-[#E8590C]">
+              Distance vs Expected Time
+            </span>
+            <SimulatedBadge />
           </div>
-          <p className="text-sm leading-relaxed text-navy/70 lg:col-span-5">
-            &ldquo;A cardiac patient in Govandi is taken to a hospital whose ICU has been shut since February 2025.&rdquo; Static registries miss live readiness, causing costly second transfers.
-          </p>
+
+          <h2 className="font-display text-[clamp(34px,4vw,54px)] font-bold uppercase leading-[1.0] tracking-[-0.02em] text-[#0E0F12]">
+            <SplitText
+              text={"THE NEAREST HOSPITAL\nISN'T ALWAYS THE\nRIGHT ONE."}
+              triggerOnScroll
+              stagger={0.05}
+            />
+          </h2>
+
+          <BlurText className="text-sm leading-relaxed text-[#191A1D]/75">
+            &ldquo;A cardiac patient in Govandi is taken to a hospital whose ICU has been shut since February 2025.&rdquo;
+          </BlurText>
+
+          {shatabdi && (
+            <div className="border-l-2 border-[#E8590C] pl-4 text-xs text-[#8A8D93]">
+              <p className="font-semibold text-[#0E0F12]">{shatabdi.name}</p>
+              <p>{shatabdi.realFact} — excluded by capability filtering before ranking.</p>
+            </div>
+          )}
+
+          <Link
+            to="/crew/new-emergency"
+            className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#E8590C] hover:underline"
+          >
+            Run live ranking in Crew Flow
+            <ArrowRight className="h-3.5 w-3.5" />
+          </Link>
         </div>
 
-        {/* Wide visual Mumbai urban route comparison */}
-        <div className="relative overflow-hidden rounded-2xl border border-navy/10 bg-soft text-navy shadow-card">
-          <div className="grid lg:grid-cols-12">
-            {/* Large map-like illustration */}
-            <div className="relative min-h-[300px] lg:col-span-8">
-              <svg
-                viewBox="0 0 760 360"
-                className="h-full w-full object-cover"
-                role="img"
-                aria-label="Comparison map between nearest unconfirmed hospital A and confirmed hospital B"
-              >
-                <defs>
-                  <linearGradient id="bgGrid" x1="0" y1="0" x2="1" y2="1">
-                    <stop offset="0%" stopColor="#EFF6FF" />
-                    <stop offset="100%" stopColor="#E0EEFC" />
-                  </linearGradient>
-                </defs>
-                <rect width="760" height="360" fill="url(#bgGrid)" />
-
-                {/* Subtle Mumbai urban road grid */}
-                <g stroke="#BFDBFE" strokeWidth="2" opacity="0.9">
-                  <path d="M40 90 H720 M40 185 H720 M40 275 H720" />
-                  <path d="M130 25 V335 M295 25 V335 M475 25 V335 M635 25 V335" />
-                  <path d="M90 320 L310 185 L520 95 L690 40" strokeWidth="3" />
-                </g>
-
-                {/* Flood zone along eastern stretch */}
-                <path
-                  d="M365 215 Q435 205 495 225"
-                  fill="none"
-                  stroke="#3765E0"
-                  strokeWidth="14"
-                  strokeLinecap="round"
-                  opacity="0.28"
-                />
-                <text x="382" y="248" fill="#1E40AF" fontSize="11" fontWeight="600">
-                  +3 min monsoon waterlogging (sim)
-                </text>
-
-                {/* Route to Nearest Hospital A (unconfirmed) */}
-                <path
-                  d="M150 245 Q225 180 285 110"
-                  fill="none"
-                  stroke="#F5A524"
-                  strokeWidth="3.5"
-                  strokeDasharray="7 7"
-                />
-
-                {/* Route to Hospital B (confirmed, Plan A) */}
-                <path
-                  d="M150 245 Q340 230 580 125"
-                  fill="none"
-                  stroke="#3765E0"
-                  strokeWidth="5"
-                  strokeLinecap="round"
-                />
-
-                {/* Shatabdi Govandi reference pin */}
-                <g transform="translate(520, 280)">
-                  <circle r="7" fill="#F0605D" opacity="0.25" />
-                  <circle r="4" fill="#F0605D" />
-                  <text x="12" y="4" fill="#B91C1C" fontSize="11" fontWeight="600">
-                    Shatabdi, Govandi · ICU shut Feb 2025 (FPJ)
-                  </text>
-                </g>
-
-                {/* Ambulance origin */}
-                <g transform="translate(150, 245)">
-                  <circle r="18" fill="#22D3CF" opacity="0.28" />
-                  <circle r="8" fill="#22D3CF" stroke="#020B22" strokeWidth="2.5" />
-                  <rect x="-48" y="18" width="96" height="22" rx="11" fill="#FFFFFF" stroke="#CBD5E1" />
-                  <text x="0" y="33" textAnchor="middle" fill="#020B22" fontSize="11" fontWeight="600">
-                    Kurla (W) · STEMI
-                  </text>
-                </g>
-
-                {/* Hospital A node */}
-                <g transform="translate(285, 110)">
-                  <circle r="10" fill="#F5A524" stroke="#FFFFFF" strokeWidth="2.5" />
-                  <rect x="-85" y="-58" width="170" height="42" rx="8" fill="#FFFFFF" stroke="#F5A524" strokeWidth="1.5" />
-                  <text x="0" y="-40" textAnchor="middle" fill="#B45309" fontSize="11" fontWeight="700">
-                    Hospital A · 12 min drive
-                  </text>
-                  <text x="0" y="-25" textAnchor="middle" fill="#334155" fontSize="10">
-                    Cath lab unconfirmed · 63.0 min E[T]
-                  </text>
-                </g>
-
-                {/* Hospital B node */}
-                <g transform="translate(580, 125)">
-                  <circle r="20" fill="#3765E0" opacity="0.18" />
-                  <circle r="11" fill="#3765E0" stroke="#FFFFFF" strokeWidth="3" />
-                  <rect x="-102" y="-62" width="196" height="44" rx="8" fill="#FFFFFF" stroke="#3765E0" strokeWidth="1.5" />
-                  <text x="-4" y="-43" textAnchor="middle" fill="#3765E0" fontSize="11" fontWeight="700">
-                    #1 Hospital B · 24 min drive
-                  </text>
-                  <text x="-4" y="-27" textAnchor="middle" fill="#020B22" fontSize="10">
-                    Confirmed 20m ago · 59.5 min E[T]
-                  </text>
-                </g>
-              </svg>
-            </div>
-
-            {/* Editorial side takeaway */}
-            <div className="flex flex-col justify-between border-t border-navy/10 bg-white p-6 lg:col-span-4 lg:border-l lg:border-t-0 lg:p-8">
-              <div className="space-y-6">
-                <div>
-                  <span className="text-[11px] font-semibold uppercase tracking-wider text-stale">
-                    Nearest ≠ Fastest
-                  </span>
-                  <div className="mt-1 flex items-baseline justify-between">
-                    <p className="font-display text-lg font-bold text-navy">Hospital A</p>
-                    <p className="font-display text-2xl font-bold text-navy/65">63.0 min</p>
-                  </div>
-                  <p className="mt-1 text-xs text-navy/70">
-                    12 min away, but 40% prior readiness + 60 min door-to-balloon raises refusal risk.
-                  </p>
-                </div>
-
-                <div className="border-t border-navy/10 pt-5">
-                  <span className="text-[11px] font-semibold uppercase tracking-wider text-brand">
-                    Lowest Expected Time
-                  </span>
-                  <div className="mt-1 flex items-baseline justify-between">
-                    <p className="font-display text-lg font-bold text-navy">Hospital B</p>
-                    <p className="font-display text-2xl font-bold text-brand">59.5 min</p>
-                  </div>
-                  <p className="mt-1 text-xs text-navy/70">
-                    Twice the drive (24 min incl. +3 min flood), but 90% ready with 35 min door-to-balloon.
-                  </p>
-                </div>
+        {/* Right decision-support comparison (live from rankHospitals) */}
+        <div className="gh-stagger-group space-y-6 lg:col-span-7">
+          {/* #1 Recommended Plan A */}
+          <div className="gh-stagger-item rounded-[20px] border border-[#0E0F12]/15 bg-white p-6 shadow-[0_16px_40px_rgba(14,15,18,0.06)] sm:p-8">
+            <div className="flex flex-wrap items-baseline justify-between gap-4 border-b border-[#0E0F12]/10 pb-5">
+              <div>
+                <span className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.12em] text-[#E8590C]">
+                  <span className="h-2 w-2 rounded-full bg-[#E8590C]" />
+                  Rank #{planA.rank} · Plan A Recommended
+                </span>
+                <h3 className="mt-1 font-display text-xl font-bold text-[#0E0F12]">
+                  {planA.name}
+                </h3>
+                <p className="text-xs text-[#8A8D93]">
+                  24×7 Cath Lab · Confirmed {planA.ageMin} min ago
+                </p>
               </div>
 
-              <p className="mt-6 border-t border-navy/10 pt-4 text-[11px] text-navy/55">
-                Simulated Kurla STEMI scenario · Source: Free Press Journal (Shatabdi fact only).
-              </p>
+              <div className="text-right">
+                <p className="font-display text-4xl font-bold tracking-tight text-[#0E0F12] sm:text-5xl">
+                  <CountUp to={planA.expectedMinutes} decimals={1} />{' '}
+                  <span className="text-base font-medium text-[#8A8D93]">min</span>
+                </p>
+                <p className="text-[11px] font-semibold uppercase tracking-wider text-[#E8590C]">
+                  {saved} min faster E[T]
+                </p>
+              </div>
+            </div>
+
+            <div className="mt-5 grid grid-cols-2 gap-4 text-xs sm:grid-cols-4">
+              <div>
+                <p className="text-[#8A8D93]">Drive ETA (P80)</p>
+                <p className="mt-0.5 font-display text-base font-bold text-[#0E0F12]">
+                  {planA.etaP80} min
+                </p>
+                <p className="text-[11px] text-[#8A8D93]">incl. +{planA.floodDelayMin}m flood</p>
+              </div>
+              <div>
+                <p className="text-[#8A8D93]">Readiness (p)</p>
+                <p className="mt-0.5 font-display text-base font-bold text-[#0E0F12]">
+                  <CountUp to={Math.round(planA.p * 100)} suffix="%" />
+                </p>
+                <p className="text-[11px] text-[#8A8D93]">fresh beacon</p>
+              </div>
+              <div>
+                <p className="text-[#8A8D93]">Door-to-care</p>
+                <p className="mt-0.5 font-display text-base font-bold text-[#0E0F12]">
+                  {planA.d} min
+                </p>
+              </div>
+              <div>
+                <p className="text-[#8A8D93]">Backup (Plan B)</p>
+                <p className="mt-0.5 font-display text-base font-bold text-[#0E0F12]">
+                  {planB?.area || 'Sion'}
+                </p>
+                <p className="text-[11px] text-[#8A8D93]">cost {planA.backupCost} min</p>
+              </div>
+            </div>
+          </div>
+
+          {/* #2 Nearest (Higher Expected Time) */}
+          <div className="gh-stagger-item rounded-[20px] border border-[#0E0F12]/10 bg-[#EAE5DE]/75 p-6 sm:p-8">
+            <div className="flex flex-wrap items-baseline justify-between gap-4 border-b border-[#0E0F12]/10 pb-5">
+              <div>
+                <span className="text-xs font-bold uppercase tracking-[0.12em] text-[#8A8D93]">
+                  Rank #{nearest.rank} · Nearest by distance
+                </span>
+                <h3 className="mt-1 font-display text-xl font-bold text-[#0E0F12]">
+                  {nearest.name}
+                </h3>
+                <p className="text-xs text-[#8A8D93]">
+                  Cath lab unconfirmed · Falls back to prior probability
+                </p>
+              </div>
+
+              <div className="text-right">
+                <p className="font-display text-4xl font-bold tracking-tight text-[#191A1D]/70 sm:text-5xl">
+                  <CountUp to={nearest.expectedMinutes} decimals={1} />{' '}
+                  <span className="text-base font-medium text-[#8A8D93]">min</span>
+                </p>
+                <p className="text-[11px] text-[#8A8D93]">expected time</p>
+              </div>
+            </div>
+
+            <div className="mt-5 grid grid-cols-2 gap-4 text-xs sm:grid-cols-4">
+              <div>
+                <p className="text-[#8A8D93]">Drive ETA (P80)</p>
+                <p className="mt-0.5 font-display text-base font-bold text-[#0E0F12]">
+                  {nearest.etaP80} min
+                </p>
+              </div>
+              <div>
+                <p className="text-[#8A8D93]">Readiness (p)</p>
+                <p className="mt-0.5 font-display text-base font-bold text-[#E8590C]">
+                  {Math.round(nearest.p * 100)}%
+                </p>
+                <p className="text-[11px] text-[#8A8D93]">unconfirmed</p>
+              </div>
+              <div>
+                <p className="text-[#8A8D93]">Door-to-care</p>
+                <p className="mt-0.5 font-display text-base font-bold text-[#0E0F12]">
+                  {nearest.d} min
+                </p>
+              </div>
+              <div>
+                <p className="text-[#8A8D93]">Refusal backup cost</p>
+                <p className="mt-0.5 font-display text-base font-bold text-[#0E0F12]">
+                  {nearest.backupCost} min
+                </p>
+              </div>
             </div>
           </div>
         </div>

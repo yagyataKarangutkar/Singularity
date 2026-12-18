@@ -1,154 +1,175 @@
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
+import { Hospital, MapPin, Route, Zap, Clock } from 'lucide-react';
+import aerialPhoto from '../../assets/how-it-works-aerial.webp';
+import SplitText from '../reactbits/SplitText.jsx';
+import CountUp from '../reactbits/CountUp.jsx';
+
+const LazyHowItWorksMapCard = lazy(() => import('./HowItWorksMapCard.jsx'));
+
+const STEPS = [
+  {
+    num: '01',
+    title: 'Locate Incident',
+    desc: 'Understand the emergency location and patient requirements.',
+    Icon: MapPin,
+  },
+  {
+    num: '02',
+    title: 'Choose Best Route',
+    desc: 'Compare hospital readiness, travel time and road conditions.',
+    Icon: Route,
+  },
+  {
+    num: '03',
+    title: 'Reach Hospital',
+    desc: 'Send pre-alerts and keep the backup destination ready.',
+    Icon: Hospital,
+  },
+];
+
 export default function HowItWorksSection() {
+  const sectionRef = useRef(null);
+  const [inView, setInView] = useState(false);
+  const [routeDone, setRouteDone] = useState(false);
+  const [routeMeta, setRouteMeta] = useState({ distanceKm: 5.2, minutes: 24 });
+
+  const reducedMotion =
+    typeof window !== 'undefined' &&
+    window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
+
+  useEffect(() => {
+    const el = sectionRef.current;
+    if (!el) return undefined;
+    if (reducedMotion) {
+      setInView(true);
+      setRouteDone(true);
+      return undefined;
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          setInView(true);
+          observer.disconnect();
+        }
+      },
+      { threshold: 0.25 }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [reducedMotion]);
+
+  const handleMetaLoaded = useCallback((meta) => {
+    if (meta?.minutes) setRouteMeta(meta);
+  }, []);
+
   return (
-    <section id="how-it-works" className="bg-soft py-20 sm:py-28">
-      <div className="mx-auto max-w-6xl px-4 space-y-14">
-        <div className="gh-reveal max-w-2xl space-y-3">
-          <p className="text-xs font-semibold uppercase tracking-widest text-brand">
-            How it works
-          </p>
-          <h2 className="font-display text-3xl font-bold tracking-tight text-navy sm:text-4xl">
-            <span className="relative inline-block">
-              <span className="absolute -left-2 top-1.5 h-3 w-3 rounded-full bg-alert/35" />
-              <span className="relative">Three</span>
-            </span>{' '}
-            decisions. One better destination.
-          </h2>
+    <section
+      ref={sectionRef}
+      id="how-it-works"
+      className="relative overflow-hidden bg-[#F6F1EA] px-5 py-24 text-[#0E0F12] sm:py-32"
+    >
+      {/* Aerial Mumbai street photograph softly visible on the right */}
+      <img
+        src={aerialPhoto}
+        alt=""
+        width={759}
+        height={333}
+        loading="lazy"
+        aria-hidden="true"
+        className="gh-parallax-img pointer-events-none absolute inset-0 h-full w-full object-cover object-right opacity-55"
+      />
+      <div
+        className="pointer-events-none absolute inset-0"
+        style={{
+          background:
+            'linear-gradient(90deg, rgba(246,241,234,0.97) 0%, rgba(246,241,234,0.88) 48%, rgba(246,241,234,0.42) 100%)',
+        }}
+        aria-hidden="true"
+      />
+
+      <div className="relative z-10 mx-auto grid max-w-6xl items-center gap-12 lg:grid-cols-12 lg:gap-12">
+        {/* Left editorial column */}
+        <div className="space-y-8 lg:col-span-6">
+          <div className="space-y-4">
+            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#E8590C]">
+              How it works
+            </p>
+            <h2 className="font-display text-[clamp(36px,4.5vw,60px)] font-bold uppercase leading-[1.0] tracking-[-0.02em] text-[#0E0F12]">
+              <SplitText
+                text={'THREE DECISIONS.\nONE BETTER DESTINATION.'}
+                triggerOnScroll
+                stagger={0.05}
+              />
+            </h2>
+            <p className="max-w-md text-base leading-relaxed text-[#8A8D93] sm:text-lg">
+              From incident to hospital, we find the safest, fastest and most reliable route.
+            </p>
+          </div>
+
+          {/* Horizontal editorial process layout with oversized numbers & connecting line */}
+          <div className="gh-stagger-group relative pt-2">
+            <div
+              className="gh-draw-line pointer-events-none absolute left-6 right-6 top-6 hidden h-px bg-[#0E0F12]/20 sm:block"
+              aria-hidden="true"
+            />
+            <div className="grid gap-8 sm:grid-cols-3 sm:gap-6">
+              {STEPS.map((step) => {
+                const Icon = step.Icon;
+                return (
+                  <div key={step.num} className="gh-stagger-item relative space-y-2.5">
+                    <div className="flex items-center gap-3">
+                      <span className="relative z-10 inline-flex h-10 w-10 items-center justify-center rounded-full border border-[#0E0F12]/10 bg-[#F6F1EA] text-[#E8590C]">
+                        <Icon className="h-4 w-4" />
+                      </span>
+                      <span className="font-display text-2xl font-bold tracking-tight text-[#0E0F12]/30">
+                        {step.num}
+                      </span>
+                    </div>
+                    <h3 className="font-display text-base font-bold text-[#0E0F12]">
+                      {step.title}
+                    </h3>
+                    <p className="text-xs leading-relaxed text-[#8A8D93]">{step.desc}</p>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
         </div>
 
-        {/* Horizontal 3-stage storytelling progression */}
-        <div className="gh-steps-wrap relative">
-          <div
-            className="gh-step-line pointer-events-none absolute left-8 right-8 top-24 hidden h-0.5 bg-gradient-to-r from-brand via-teal to-brand/40 lg:block"
-            aria-hidden="true"
-          />
+        {/* Right real Mumbai OSRM map visual */}
+        <div className="lg:col-span-6">
+          <div className="gh-clip-reveal relative h-[360px] w-full overflow-hidden rounded-[24px] border border-[#0E0F12]/10 bg-white shadow-[0_24px_54px_rgba(14,15,18,0.12)] sm:h-[420px]">
+            <Suspense
+              fallback={
+                <div className="flex h-full w-full items-center justify-center bg-[#EAE5DE] text-xs font-medium text-[#8A8D93]">
+                  Loading OSRM Mumbai road network...
+                </div>
+              }
+            >
+              <LazyHowItWorksMapCard
+                startDraw={inView}
+                reducedMotion={Boolean(reducedMotion)}
+                routeDone={routeDone}
+                onRouteComplete={() => setRouteDone(true)}
+                onMetaLoaded={handleMetaLoaded}
+              />
+            </Suspense>
 
-          <div className="grid gap-10 lg:grid-cols-3">
-            {/* Stage 1 — Filter */}
-            <div className="gh-step-item space-y-5">
-              <div className="overflow-hidden rounded-2xl border border-navy/10 bg-white p-4 shadow-card">
-                <svg viewBox="0 0 320 150" className="w-full" aria-hidden="true">
-                  <rect width="320" height="150" rx="10" fill="#F3F8FD" />
-                  {/* 4 hospital rows -> 1 filtered out */}
-                  <g transform="translate(18, 18)">
-                    <rect width="128" height="22" rx="6" fill="#FFFFFF" stroke="#CBD5E1" />
-                    <circle cx="14" cy="11" r="4" fill="#16A34A" />
-                    <text x="26" y="15" fontSize="10" fontWeight="600" fill="#020B22">24×7 Cath Lab</text>
-                  </g>
-                  <g transform="translate(18, 48)">
-                    <rect width="128" height="22" rx="6" fill="#FFFFFF" stroke="#CBD5E1" />
-                    <circle cx="14" cy="11" r="4" fill="#16A34A" />
-                    <text x="26" y="15" fontSize="10" fontWeight="600" fill="#020B22">CT + Thrombolysis</text>
-                  </g>
-                  <g transform="translate(18, 78)" opacity="0.45">
-                    <rect width="128" height="22" rx="6" fill="#FEE2E2" stroke="#F0605D" />
-                    <circle cx="14" cy="11" r="4" fill="#F0605D" />
-                    <text x="26" y="15" fontSize="10" fontWeight="600" fill="#991B1B">No Cath Lab (out)</text>
-                  </g>
-                  <g transform="translate(18, 108)">
-                    <rect width="128" height="22" rx="6" fill="#FFFFFF" stroke="#CBD5E1" />
-                    <circle cx="14" cy="11" r="4" fill="#16A34A" />
-                    <text x="26" y="15" fontSize="10" fontWeight="600" fill="#020B22">Neuro + OT</text>
-                  </g>
-                  {/* Funnel / gate arrow */}
-                  <path d="M162 75 H198" stroke="#3765E0" strokeWidth="2.5" strokeLinecap="round" />
-                  <polygon points="196,69 208,75 196,81" fill="#3765E0" />
-                  <rect x="214" y="34" width="88" height="82" rx="12" fill="#3765E0" />
-                  <text x="258" y="68" textAnchor="middle" fontSize="20" fontWeight="700" fill="#22D3CF">
-                    7 / 10
-                  </text>
-                  <text x="258" y="88" textAnchor="middle" fontSize="10" fontWeight="600" fill="#FFFFFF">
-                    Capable STEMI
-                  </text>
-                  <text x="258" y="102" textAnchor="middle" fontSize="9" fill="#DBEAFE">
-                    Rules table v0.1
-                  </text>
-                </svg>
-              </div>
-              <div className="space-y-1.5">
-                <span className="text-xs font-bold uppercase tracking-wider text-brand">
-                  Stage 1 — Filter
-                </span>
-                <h3 className="font-display text-xl font-bold text-navy">
-                  Capability gate first
-                </h3>
-                <p className="text-sm text-navy/70">
-                  Only hospitals with the required capabilities qualify.
-                </p>
-              </div>
+            <div className="pointer-events-none absolute left-4 top-4 z-[500] inline-flex items-center gap-2 rounded-full bg-white px-3.5 py-2 text-xs font-semibold text-[#0E0F12] shadow-sm">
+              <Zap className="h-3.5 w-3.5 text-[#E8590C]" />
+              <span>OSRM Road Route · {routeMeta.distanceKm} km</span>
             </div>
 
-            {/* Stage 2 — Rank */}
-            <div className="gh-step-item space-y-5">
-              <div className="overflow-hidden rounded-2xl border border-navy/10 bg-white p-4 shadow-card">
-                <svg viewBox="0 0 320 150" className="w-full" aria-hidden="true">
-                  <rect width="320" height="150" rx="10" fill="#0B193B" />
-                  {/* Changing route paths */}
-                  <path d="M30 118 Q105 90 165 42" fill="none" stroke="#F5A524" strokeWidth="2.5" strokeDasharray="5 5" />
-                  <path d="M30 118 Q140 120 265 46" fill="none" stroke="#22D3CF" strokeWidth="4" strokeLinecap="round" />
-                  <circle cx="30" cy="118" r="6" fill="#22D3CF" />
-                  <circle cx="165" cy="42" r="6" fill="#F5A524" />
-                  <circle cx="265" cy="46" r="7" fill="#3765E0" stroke="#22D3CF" strokeWidth="2.5" />
-
-                  {/* Expected-time comparison bars */}
-                  <g transform="translate(135, 86)">
-                    <rect width="166" height="48" rx="8" fill="#132654" />
-                    <text x="10" y="19" fontSize="10" fontWeight="700" fill="#22D3CF">
-                      B: 59.5 min E[T]
-                    </text>
-                    <rect x="10" y="25" width="112" height="5" rx="2.5" fill="#22D3CF" />
-                    <text x="10" y="42" fontSize="9" fill="#CBD5E1">
-                      A: 63.0 min · C: 65.7 min
-                    </text>
-                  </g>
-                </svg>
+            <div className="pointer-events-none absolute bottom-4 right-4 z-[500] flex items-center gap-3 rounded-2xl bg-white px-4 py-3 shadow-md">
+              <div className="flex h-9 w-9 items-center justify-center rounded-full bg-[#F6F1EA]">
+                <Clock className="h-4 w-4 text-[#E8590C]" />
               </div>
-              <div className="space-y-1.5">
-                <span className="text-xs font-bold uppercase tracking-wider text-brand">
-                  Stage 2 — Rank
-                </span>
-                <h3 className="font-display text-xl font-bold text-navy">
-                  Lowest expected time wins
-                </h3>
-                <p className="text-sm text-navy/70">
-                  Rank by expected time to definitive care.
+              <div className="leading-tight">
+                <p className="font-display text-base font-bold text-[#0E0F12]">
+                  ~<CountUp to={routeMeta.minutes} duration={800} /> min
                 </p>
-              </div>
-            </div>
-
-            {/* Stage 3 — Plan B */}
-            <div className="gh-step-item space-y-5">
-              <div className="overflow-hidden rounded-2xl border border-navy/10 bg-white p-4 shadow-card">
-                <svg viewBox="0 0 320 150" className="w-full" aria-hidden="true">
-                  <rect width="320" height="150" rx="10" fill="#F3F8FD" />
-                  {/* Branching routes */}
-                  <path d="M36 95 Q115 95 155 48 L255 42" fill="none" stroke="#3765E0" strokeWidth="4" strokeLinecap="round" />
-                  <path d="M155 48 Q195 104 258 108" fill="none" stroke="#22D3CF" strokeWidth="3.5" strokeDasharray="7 6" strokeLinecap="round" />
-
-                  <circle cx="36" cy="95" r="7" fill="#020B22" />
-                  <circle cx="255" cy="42" r="8" fill="#3765E0" />
-                  <circle cx="258" cy="108" r="8" fill="#22D3CF" />
-
-                  <rect x="195" y="14" width="96" height="20" rx="10" fill="#3765E0" />
-                  <text x="243" y="28" textAnchor="middle" fontSize="9.5" fontWeight="700" fill="#FFFFFF">
-                    Plan A · Chembur
-                  </text>
-
-                  <rect x="188" y="120" width="110" height="20" rx="10" fill="#020B22" />
-                  <text x="243" y="134" textAnchor="middle" fontSize="9.5" fontWeight="700" fill="#22D3CF">
-                    Plan B · Sion ready
-                  </text>
-                </svg>
-              </div>
-              <div className="space-y-1.5">
-                <span className="text-xs font-bold uppercase tracking-wider text-brand">
-                  Stage 3 — Plan B
-                </span>
-                <h3 className="font-display text-xl font-bold text-navy">
-                  One-tap fallback ready
-                </h3>
-                <p className="text-sm text-navy/70">
-                  A backup is ready before the first hospital declines.
-                </p>
+                <p className="text-xs font-medium text-[#8A8D93] line-through">63.0 min</p>
               </div>
             </div>
           </div>
