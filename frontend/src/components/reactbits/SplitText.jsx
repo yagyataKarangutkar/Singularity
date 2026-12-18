@@ -1,9 +1,8 @@
-import { useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { useGSAP } from '@gsap/react';
 
-gsap.registerPlugin(ScrollTrigger, useGSAP);
+gsap.registerPlugin(ScrollTrigger);
 
 /**
  * React Bits-style editorial word-by-word masked text reveal powered by GSAP.
@@ -19,11 +18,11 @@ export default function SplitText({
 }) {
   const containerRef = useRef(null);
 
-  useGSAP(
-    () => {
-      const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
-      if (reduced) return;
+  useEffect(() => {
+    const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
+    if (reduced) return undefined;
 
+    const ctx = gsap.context(() => {
       const words = containerRef.current?.querySelectorAll('.rb-split-word');
       if (!words?.length) return;
 
@@ -45,9 +44,10 @@ export default function SplitText({
             }
           : {}),
       });
-    },
-    { scope: containerRef }
-  );
+    }, containerRef);
+
+    return () => ctx.revert();
+  }, [delay, stagger, triggerOnScroll]);
 
   const lines = String(text).split('\n');
 
