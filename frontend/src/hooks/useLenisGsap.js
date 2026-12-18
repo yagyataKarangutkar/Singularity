@@ -1,13 +1,12 @@
 import { useEffect } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { useGSAP } from '@gsap/react';
 import Lenis from 'lenis';
 
-gsap.registerPlugin(ScrollTrigger, useGSAP);
+gsap.registerPlugin(ScrollTrigger);
 
 /**
- * Global Lenis smooth-scrolling synchronized with GSAP ScrollTrigger + @gsap/react useGSAP.
+ * Global Lenis smooth-scrolling synchronized with GSAP ScrollTrigger.
  */
 export function useLenisGsap(rootRef, heroScrollRef) {
   useEffect(() => {
@@ -51,10 +50,11 @@ export function useLenisGsap(rootRef, heroScrollRef) {
     };
   }, []);
 
-  useGSAP(
-    () => {
-      const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
-      if (reduced) return;
+  useEffect(() => {
+    const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
+    if (reduced) return undefined;
+
+    const ctx = gsap.context(() => {
 
       // Scroll progress tracker for subtle 3D light-daylight camera parallax
       ScrollTrigger.create({
@@ -147,7 +147,8 @@ export function useLenisGsap(rootRef, heroScrollRef) {
           },
         });
       });
-    },
-    { scope: rootRef }
-  );
+    }, rootRef);
+
+    return () => ctx.revert();
+  }, [rootRef, heroScrollRef]);
 }

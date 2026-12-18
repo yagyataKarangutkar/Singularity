@@ -1,9 +1,8 @@
-import { useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { useGSAP } from '@gsap/react';
 
-gsap.registerPlugin(ScrollTrigger, useGSAP);
+gsap.registerPlugin(ScrollTrigger);
 
 /**
  * React Bits-style BlurText editorial reveal.
@@ -16,11 +15,11 @@ export default function BlurText({
 }) {
   const elRef = useRef(null);
 
-  useGSAP(
-    () => {
-      const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
-      if (reduced || !elRef.current) return;
+  useEffect(() => {
+    const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
+    if (reduced || !elRef.current) return undefined;
 
+    const ctx = gsap.context(() => {
       gsap.from(elRef.current, {
         opacity: 0,
         y: 18,
@@ -39,9 +38,10 @@ export default function BlurText({
             }
           : {}),
       });
-    },
-    { scope: elRef }
-  );
+    }, elRef);
+
+    return () => ctx.revert();
+  }, [delay, triggerOnScroll]);
 
   return (
     <div ref={elRef} className={className}>
