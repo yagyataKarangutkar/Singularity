@@ -1,9 +1,8 @@
-import { useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { useGSAP } from '@gsap/react';
 
-gsap.registerPlugin(ScrollTrigger, useGSAP);
+gsap.registerPlugin(ScrollTrigger);
 
 /**
  * React Bits-style AnimatedContent wrapper powered by GSAP.
@@ -26,12 +25,12 @@ export default function AnimatedContent({
 }) {
   const containerRef = useRef(null);
 
-  useGSAP(
-    () => {
-      const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
-      const el = containerRef.current;
-      if (reduced || !el || !triggerOnScroll) return;
+  useEffect(() => {
+    const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
+    const el = containerRef.current;
+    if (reduced || !el || !triggerOnScroll) return undefined;
 
+    const ctx = gsap.context(() => {
       const axis = direction === 'horizontal' ? 'x' : 'y';
       const offset = reverse ? -distance : distance;
 
@@ -49,9 +48,10 @@ export default function AnimatedContent({
           once: true,
         },
       });
-    },
-    { scope: containerRef, dependencies: [distance, direction, reverse, duration, ease, delay, triggerOnScroll] }
-  );
+    }, containerRef);
+
+    return () => ctx.revert();
+  }, [animateOpacity, delay, direction, distance, duration, ease, initialOpacity, reverse, scale, triggerOnScroll]);
 
   return (
     <div ref={containerRef} className={className}>

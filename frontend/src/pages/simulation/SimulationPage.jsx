@@ -1,7 +1,6 @@
-import { useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import gsap from 'gsap';
-import { useGSAP } from '@gsap/react';
 import { ArrowRight } from 'lucide-react';
 import {
   Bar,
@@ -19,8 +18,6 @@ import {
 import simulationData from '../../data/simulation.json';
 import SimulatedBadge from '../../components/shared/SimulatedBadge.jsx';
 import CountUp from '../../components/reactbits/CountUp.jsx';
-
-gsap.registerPlugin(useGSAP);
 
 const CHART_TOOLTIP_STYLE = {
   backgroundColor: '#FFFCF7',
@@ -55,11 +52,11 @@ export default function SimulationPage() {
     { policy: 'Golden Hour', pct: ours.secondTransferPct },
   ];
 
-  useGSAP(
-    () => {
-      const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
-      if (reduced) return;
+  useEffect(() => {
+    const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
+    if (reduced) return undefined;
 
+    const ctx = gsap.context(() => {
       gsap.from('.sim-stagger', {
         y: 18,
         opacity: 0,
@@ -68,9 +65,10 @@ export default function SimulationPage() {
         ease: 'power2.out',
         clearProps: 'transform,opacity',
       });
-    },
-    { scope: rootRef }
-  );
+    }, rootRef);
+
+    return () => ctx.revert();
+  }, []);
 
   return (
     <div ref={rootRef} className="space-y-8">
