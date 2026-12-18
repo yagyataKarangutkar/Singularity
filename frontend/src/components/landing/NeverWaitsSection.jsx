@@ -61,16 +61,16 @@ export default function NeverWaitsSection() {
         </div>
 
         {/* Large visual road + hospital pre-alert sequence */}
-        <div className="overflow-hidden rounded-2xl border border-navy/10 bg-[#081533] text-white shadow-card">
+        <div className="overflow-hidden rounded-2xl border border-navy/10 bg-soft text-navy shadow-card">
           <svg
             viewBox="0 0 920 260"
             className="w-full"
             role="img"
             aria-label="Animated sequence of ambulance travelling along road while hospital responds to pre-alert"
           >
-            <rect width="920" height="260" fill="#081533" />
-            {/* Sky city silhouette */}
-            <g fill="#112450">
+            <rect width="920" height="260" fill="#EAF2FC" />
+            {/* Daylight city silhouette */}
+            <g fill="#CBD8EC">
               <rect x="40" y="75" width="70" height="105" />
               <rect x="130" y="95" width="55" height="85" />
               <rect x="210" y="65" width="85" height="115" />
@@ -78,21 +78,21 @@ export default function NeverWaitsSection() {
             </g>
 
             {/* Road */}
-            <rect x="0" y="180" width="920" height="80" fill="#162238" />
+            <rect x="0" y="180" width="920" height="80" fill="#3B495E" />
             <line
               x1="20"
               y1="220"
               x2="900"
               y2="220"
-              stroke="#E2E8F0"
+              stroke="#FFFFFF"
               strokeWidth="3"
               strokeDasharray="24 18"
-              opacity="0.7"
+              opacity="0.85"
             />
 
             {/* Plan A Hospital (Chembur) */}
             <g transform="translate(650, 56)">
-              <rect width="120" height="124" rx="8" fill="#F8FAFC" />
+              <rect width="120" height="124" rx="8" fill="#FFFFFF" stroke="#CBD5E1" strokeWidth="1.5" />
               <rect width="120" height="14" rx="4" fill="#3765E0" />
               <rect x="42" y="82" width="36" height="42" fill={stageIndex === 2 ? '#F0605D' : '#22D3CF'} opacity="0.85" />
               <text x="60" y="38" textAnchor="middle" fontSize="10" fontWeight="700" fill="#020B22">
@@ -104,8 +104,8 @@ export default function NeverWaitsSection() {
             </g>
 
             {/* Plan B Hospital (Sion) */}
-            <g transform="translate(790, 74)" opacity={stageIndex === 2 ? 1 : 0.65}>
-              <rect width="108" height="106" rx="8" fill="#F1F5F9" />
+            <g transform="translate(790, 74)" opacity={stageIndex === 2 ? 1 : 0.75}>
+              <rect width="108" height="106" rx="8" fill="#FFFFFF" stroke="#CBD5E1" strokeWidth="1.5" />
               <rect width="108" height="12" rx="4" fill="#22D3CF" />
               <text x="54" y="36" textAnchor="middle" fontSize="10" fontWeight="700" fill="#020B22">
                 Plan B · Sion
@@ -119,7 +119,7 @@ export default function NeverWaitsSection() {
             <path
               d={`M ${progressX + 90} 150 Q 490 60 650 96`}
               fill="none"
-              stroke={stageIndex === 2 ? '#F0605D' : '#22D3CF'}
+              stroke={stageIndex === 2 ? '#F0605D' : '#3765E0'}
               strokeWidth="2.5"
               strokeDasharray="6 6"
             />
@@ -137,8 +137,8 @@ export default function NeverWaitsSection() {
               transform={`translate(${progressX}, 136)`}
               style={{ transition: 'transform 900ms cubic-bezier(0.22, 1, 0.36, 1)' }}
             >
-              <rect x="0" y="10" width="96" height="46" rx="6" fill="#FFFFFF" />
-              <path d="M96 22h26l14 14v20H96z" fill="#FFFFFF" />
+              <rect x="0" y="10" width="96" height="46" rx="6" fill="#FFFFFF" stroke="#CBD5E1" strokeWidth="1.5" />
+              <path d="M96 22h26l14 14v20H96z" fill="#FFFFFF" stroke="#CBD5E1" strokeWidth="1.5" />
               <rect x="0" y="36" width="136" height="8" fill="#3765E0" />
               <rect x="42" y="4" width="18" height="6" rx="2" fill="#F0605D" />
               <circle cx="28" cy="58" r="10" fill="#020B22" stroke="#CBD5E1" strokeWidth="2" />
@@ -147,11 +147,11 @@ export default function NeverWaitsSection() {
           </svg>
 
           {/* Status footer strip */}
-          <div className="flex flex-wrap items-center justify-between gap-4 border-t border-white/10 bg-[#050E24] px-6 py-4 text-xs">
+          <div className="flex flex-wrap items-center justify-between gap-4 border-t border-navy/10 bg-white px-6 py-4 text-xs">
             <div className="flex items-center gap-2.5">
               {stageIndex === 0 && (
                 <>
-                  <PhoneCall className="h-4 w-4 text-teal" />
+                  <PhoneCall className="h-4 w-4 text-brand" />
                   <span>Stage-1 Heads-up delivered · 90s simulated IVR fallback armed while moving</span>
                 </>
               )}
@@ -168,7 +168,7 @@ export default function NeverWaitsSection() {
                 </>
               )}
             </div>
-            <span className="font-semibold text-teal">Simulated pre-alert flow</span>
+            <span className="font-semibold text-brand">Simulated pre-alert flow</span>
           </div>
         </div>
       </div>

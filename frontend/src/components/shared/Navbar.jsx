@@ -63,7 +63,7 @@ export default function Navbar() {
         isLanding
           ? `fixed left-0 right-0 top-0 z-40 transition-all duration-300 ${
               isTransparentHero
-                ? 'border-b border-white/10 bg-navy/30 text-white backdrop-blur-sm'
+                ? 'border-b border-navy/10 bg-white/70 text-navy backdrop-blur-md'
                 : 'border-b border-navy/10 bg-white/95 text-navy shadow-sm backdrop-blur'
             }`
           : 'sticky top-0 z-30 border-b border-navy/10 bg-white/95 text-navy backdrop-blur'
@@ -71,36 +71,19 @@ export default function Navbar() {
     >
       <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3">
         <div className="flex items-center gap-3">
-          <Link
-            to="/"
-            className={`font-display text-lg font-bold tracking-tight transition-colors ${
-              isTransparentHero ? 'text-white' : 'text-navy'
-            }`}
-          >
-            Golden <span className={isTransparentHero ? 'text-teal' : 'text-brand'}>Hour</span>
+          <Link to="/" className="font-display text-lg font-bold tracking-tight text-navy">
+            Golden <span className="text-brand">Hour</span>
           </Link>
-          <SimulatedBadge
-            className={
-              isTransparentHero
-                ? 'border-white/25 bg-white/10 text-white'
-                : ''
-            }
-          />
+          <SimulatedBadge />
         </div>
 
-        <nav
-          className={`hidden items-center gap-6 text-sm font-medium md:flex ${
-            isTransparentHero ? 'text-white/85' : 'text-navy/80'
-          }`}
-        >
+        <nav className="hidden items-center gap-6 text-sm font-medium text-navy/80 md:flex">
           {NAV_LINKS.map((link) => (
             <Link
               key={link.label}
               to={link.to}
               onClick={(e) => handleNavClick(e, link)}
-              className={`transition ${
-                isTransparentHero ? 'hover:text-teal' : 'hover:text-brand'
-              }`}
+              className="transition hover:text-brand"
             >
               {link.label}
             </Link>
@@ -131,11 +114,7 @@ export default function Navbar() {
             })}
           <Link
             to="/login"
-            className={`ml-1 rounded-xl px-3.5 py-1.5 text-xs font-semibold transition ${
-              isTransparentHero
-                ? 'bg-teal text-navy hover:opacity-90'
-                : 'bg-brand text-white hover:opacity-90'
-            }`}
+            className="ml-1 rounded-xl bg-brand px-3.5 py-1.5 text-xs font-semibold text-white transition hover:opacity-90"
           >
             Sign in
           </Link>
